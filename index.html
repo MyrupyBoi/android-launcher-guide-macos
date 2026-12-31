@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Launcher Design &amp; Development Guide (macOS)</title>
+<meta name="description" content="A self-paced macOS guide to designing and building a custom Android launcher (PulseLauncher) with Kotlin and Jetpack Compose in 12 sections of 90 minutes or less, with persistent disk-backed progress.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5d43'/%3E%3Crect x='6' y='6' width='8' height='8' rx='2' fill='%238cf5cc'/%3E%3Crect x='18' y='6' width='8' height='8' rx='2' fill='%238cf5cc'/%3E%3Crect x='6' y='18' width='8' height='8' rx='2' fill='%238cf5cc'/%3E%3Crect x='18' y='18' width='8' height='8' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Android Launcher Design &amp; Development Guide</h1>
+      <p class="lead">Twelve self-paced sections — every single one 90 minutes or less, with no dates or deadlines. Learn both <b>UX &amp; visual design</b> and <b>Kotlin + Jetpack Compose engineering</b> on <b>macOS</b> (Apple Silicon or Intel) by building <b>PulseLauncher</b>, a real custom Android home screen.</p>
+    </div>
+    <ol class="how">
+      <li><b>Learn</b> each concept card in plain English and tick “Got it” when you can explain it simply.</li>
+      <li><b>Build</b> the practical tasks in Android Studio &amp; Terminal (<code>zsh</code>) on macOS inside <code>~/dev/PulseLauncher</code>.</li>
+      <li><b>Review</b> each section's recap, self-check questions, and notes — saved directly to <code>progress.json</code>.</li>
+    </ol>
+  </div>
+
+  <div class="roadmap" id="roadmap" aria-label="Course roadmap">
+    <a class="cell" href="#sec-1" data-sec="sec-1"><span class="phase">Phase 1 · Foundations</span><span class="num">Section 1</span><span class="tp">macOS Setup &amp; How Launchers Work</span><span class="hr">85 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-2" data-sec="sec-2"><span class="phase">Phase 1 · Foundations</span><span class="num">Section 2</span><span class="tp">Kotlin &amp; Compose Essentials</span><span class="hr">85 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-3" data-sec="sec-3"><span class="phase">Phase 1 · Foundations</span><span class="num">Section 3</span><span class="tp">Manifest, Home Intents &amp; Lifecycle</span><span class="hr">90 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-4" data-sec="sec-4"><span class="phase">Phase 2 · UX &amp; Visual Design</span><span class="num">Section 4</span><span class="tp">Launcher UX, Grids &amp; Ergonomics</span><span class="hr">80 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-5" data-sec="sec-5"><span class="phase">Phase 2 · UX &amp; Visual Design</span><span class="num">Section 5</span><span class="tp">Wallpapers, Scrims &amp; Material You</span><span class="hr">85 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-6" data-sec="sec-6"><span class="phase">Phase 3 · Core Engineering</span><span class="num">Section 6</span><span class="tp">Discovering &amp; Launching Apps</span><span class="hr">90 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-7" data-sec="sec-7"><span class="phase">Phase 3 · Core Engineering</span><span class="num">Section 7</span><span class="tp">App Drawer, Search &amp; Gestures</span><span class="hr">90 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-8" data-sec="sec-8"><span class="phase">Phase 3 · Core Engineering</span><span class="num">Section 8</span><span class="tp">Home Grid, Dock, Folders &amp; Drag</span><span class="hr">90 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-9" data-sec="sec-9"><span class="phase">Phase 3 · Core Engineering</span><span class="num">Section 9</span><span class="tp">Layout Persistence &amp; Backup</span><span class="hr">85 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-10" data-sec="sec-10"><span class="phase">Phase 4 · System &amp; Polish</span><span class="num">Section 10</span><span class="tp">Widgets, Badges &amp; Icon Packs</span><span class="hr">90 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-11" data-sec="sec-11"><span class="phase">Phase 4 · System &amp; Polish</span><span class="num">Section 11</span><span class="tp">Performance, 120fps &amp; Battery</span><span class="hr">85 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+    <a class="cell" href="#sec-12" data-sec="sec-12"><span class="phase">Phase 4 · System &amp; Polish</span><span class="num">Section 12</span><span class="tp">Testing, A11y &amp; Shipping</span><span class="hr">85 min</span><span class="pg"><i></i></span><span class="pn"></span></a>
+  </div>
+
+  <div class="status">
+    <p id="overall">0 of 0 ticked</p>
+    <div class="omet" aria-hidden="true"><i id="obar"></i></div>
+    <span class="save-pill" id="save-status" aria-live="polite"><span class="dot"></span><span id="save-text">Checking save server…</span></span>
+    <button type="button" id="lines" aria-pressed="false">Key takeaways only</button>
+    <button type="button" id="theme-btn">Theme: Auto</button>
+    <a class="btn" href="#flashcards">Flashcards</a>
+    <button type="button" id="export-btn">Export JSON</button>
+    <label class="btn" for="import-input">Import JSON</label>
+    <input type="file" id="import-input" accept=".json,application/json" class="sr-only">
+    <button type="button" id="reset">Clear ticks</button>
+  </div>
+
+  <details class="save-help">
+    <summary>How progress is saved across Mac restarts and shutdowns</summary>
+    <div class="help-body">
+      <p>Double-click <code>start_guide.command</code> in Finder (if macOS Gatekeeper warns on a downloaded ZIP, right-click → <b>Open</b> once), or run <code>./start_guide.sh</code> in Terminal (<code>zsh</code>) inside the guide folder. It starts a lightweight local server (Python <code>server.py</code>, or Node.js <code>server.mjs</code> as fallback) bound strictly to <code>127.0.0.1</code>. Every tick, flashcard mark, theme choice, and note is saved atomically to <code>progress.json</code> on your Mac's drive (with a rolling <code>progress.backup.json</code>), so restarting your Mac, clearing browser cookies, or switching browsers will never lose your progress.</p>
+      <p>If you open <code>index.html</code> directly without the server, changes fall back to browser <code>localStorage</code> and automatically sync into <code>progress.json</code> the next time you run <code>start_guide.command</code> or <code>./start_guide.sh</code>.</p>
+    </div>
+  </details>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="row scroll">
+  <a href="#sec-1" data-nav="sec-1">S1 Setup</a>
+  <a href="#sec-2" data-nav="sec-2">S2 Compose</a>
+  <a href="#sec-3" data-nav="sec-3">S3 Home Intent</a>
+  <a href="#sec-4" data-nav="sec-4">S4 UX &amp; Grid</a>
+  <a href="#sec-5" data-nav="sec-5">S5 Visuals</a>
+  <a href="#sec-6" data-nav="sec-6">S6 Apps</a>
+  <a href="#sec-7" data-nav="sec-7">S7 Drawer</a>
+  <a href="#sec-8" data-nav="sec-8">S8 Grid &amp; Drag</a>
+  <a href="#sec-9" data-nav="sec-9">S9 Storage</a>
+  <a href="#sec-10" data-nav="sec-10">S10 Widgets</a>
+  <a href="#sec-11" data-nav="sec-11">S11 Perf</a>
+  <a href="#sec-12" data-nav="sec-12">S12 Ship</a>
+  <a href="#challenges" data-nav="challenges">Challenges</a>
+  <a href="#flashcards" data-nav="flashcards">Flashcards</a>
+  <a href="#glossary" data-nav="glossary">Glossary</a>
+</div></nav>
+
+<!-- ================= SECTION 1 ================= -->
+<section class="band sec" id="sec-1" data-minutes="85"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 1 · Phase 1: Foundations &amp; Setup · 85 minutes</p>
+      <h2>macOS Dev Environment &amp; How Android Launchers Work</h2>
+      <p class="goal-line">Understand what makes an Android launcher different from a normal app, set up Android Studio on macOS (Apple Silicon or Intel) without hitting classic pitfalls, and run your first <code>PulseLauncher</code> build.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:30">Learn 30 min</span><span style="flex-grow:45">Practice 45 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>What an Android launcher actually is</h4>
+      <p>A launcher is not a special OS plugin or root hack. It is an ordinary Android APK containing an <code>Activity</code> that tells Android: <em>“I can act as the user's Home screen.”</em> You install it like any other app, pick it as the default Home app, and pressing the Home button brings your screen up instead of Pixel Launcher or One UI Home.</p>
+      <p class="like"><b>Think of it like</b> a reception desk inside a busy building. Every time someone finishes in an office (an app) and walks back to the lobby (Home), your reception desk greets them, displays shortcuts to every room, shows a clock or desk widgets, and directs them wherever they want to go next.</p>
+      <p class="say"><b>Key takeaway:</b> “An Android launcher is a normal APK whose main Activity declares itself eligible for the Home role, acting as the hub users return to whenever they press Home.”</p>
+      <label class="got"><input type="checkbox" id="s1-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Boot-to-Home: the journey when a phone turns on</h4>
+      <ol class="steps">
+        <li>Android boots core system services</li>
+        <li><code>PackageManager</code> indexes installed apps</li>
+        <li><code>SystemServer</code> resolves the default <code>HOME</code> Activity</li>
+        <li>Your launcher renders over the live wallpaper</li>
+        <li>User taps an icon → Android opens that app's task</li>
+        <li>User presses Home → your launcher resumes instantly</li>
+      </ol>
+      <p>Because users return to the launcher dozens or hundreds of times a day, reliability and instant startup matter more than flashy one-off screens. If a normal app crashes, the user closes it. If a launcher crashes, the phone feels broken.</p>
+      <p class="say"><b>Key takeaway:</b> “Launchers sit directly on the OS's critical path after unlock and on every Home press, so crash safety and instant resume are top priorities.”</p>
+      <label class="got"><input type="checkbox" id="s1-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Why Kotlin + Jetpack Compose (and where Views still appear)</h4>
+      <p><b>Kotlin</b> is Google's primary language for Android: concise, null-safe, and built around coroutines for keeping disk and icon loading off the main thread. <b>Jetpack Compose</b> is Android's modern declarative UI toolkit — instead of editing XML layouts by hand, you describe what the grid, dock, and drawer should look like for the current state.</p>
+      <p>A real launcher still mixes in a tiny bit of classic Android Views: <b>App Widgets</b> (<code>AppWidgetHostView</code>) are View-based, so Compose hosts them inside <code>AndroidView</code> (covered in Section 10). Everything else — home grid, folders, search, drawer, settings — is cleaner and faster to iterate in Compose.</p>
+      <p class="say"><b>Key takeaway:</b> “Build launcher UI in Kotlin and Jetpack Compose, reserving classic View interop only for system surfaces like AppWidgetHostView.”</p>
+      <label class="got"><input type="checkbox" id="s1-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Your Android project folder map</h4>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Path inside <code>PulseLauncher</code></th><th>What lives here</th></tr></thead>
+        <tbody>
+          <tr><td><code>app/src/main/AndroidManifest.xml</code></td><td>Declares permissions, Home intent filter, and Activities</td></tr>
+          <tr><td><code>app/src/main/java/.../MainActivity.kt</code></td><td>The entry point Activity Android launches on Home press</td></tr>
+          <tr><td><code>app/src/main/res/values/themes.xml</code></td><td>Base window theme (transparent background + wallpaper flag)</td></tr>
+          <tr><td><code>app/build.gradle.kts</code></td><td><code>minSdk</code>, <code>targetSdk</code>, Compose compiler, libraries</td></tr>
+          <tr><td><code>gradle/libs.versions.toml</code></td><td>Central catalog of dependency versions</td></tr>
+          <tr><td><code>gradlew</code></td><td>Unix/macOS Gradle wrapper — run builds from Terminal with <code>./gradlew</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="say"><b>Key takeaway:</b> “Know six files first: AndroidManifest.xml, MainActivity.kt, themes.xml, app/build.gradle.kts, libs.versions.toml, and gradlew.”</p>
+      <label class="got"><input type="checkbox" id="s1-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>macOS setup pitfalls to avoid on day one</h4>
+      <ul>
+        <li><b>Apple Silicon (M1–M4) vs Intel chip:</b> Download the matching Android Studio <code>.dmg</code> (<em>Apple Chip</em> vs <em>Intel Chip</em>) so Gradle and the Android emulator run natively instead of slowly under Rosetta 2.</li>
+        <li><b>Keep projects outside iCloud Drive:</b> Create <code>~/dev/PulseLauncher</code>, never inside <code>Desktop</code> or <code>Documents</code> if iCloud Drive syncs them. iCloud syncing locks Gradle caches and slows builds dramatically.</li>
+        <li><b>Emulator acceleration &amp; ABI:</b> macOS accelerates emulators automatically via Apple's built-in <code>Hypervisor.framework</code> (no extra driver setup!). On Apple Silicon Macs, always choose <b><code>arm64-v8a</code></b> system images; on Intel Macs, choose <b><code>x86_64</code></b>.</li>
+        <li><b>Terminal (<code>zsh</code>) Gradle &amp; <code>PATH</code>:</b> Run <code>./gradlew</code> directly inside your project folder and add <code>$HOME/Library/Android/sdk/platform-tools</code> to <code>~/.zshrc</code> so <code>adb</code> works in every Terminal tab.</li>
+      </ul>
+      <div class="win-tip"><b>macOS Spotlight &amp; USB tip:</b> Real Android phones need zero OEM USB drivers on macOS — just plug in a data-capable USB-C cable (or use Wireless Debugging). If builds feel sluggish, exclude <code>~/dev</code> and <code>~/.gradle</code> in <b>System Settings → Siri &amp; Spotlight → Spotlight Privacy</b>.</div>
+      <p class="say"><b>Key takeaway:</b> “Use the native Apple Silicon or Intel Android Studio build, store projects at ~/dev/PulseLauncher outside iCloud Drive, pick arm64-v8a images on M-series Macs, and put platform-tools in ~/.zshrc.”</p>
+      <label class="got"><input type="checkbox" id="s1-c5"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s1-p1"><span>Install <b>Android Studio</b> (latest stable <code>.dmg</code> for <b>Apple Chip</b> or <b>Intel Chip</b>) into <code>/Applications</code>, keeping the default Android SDK location (<code>~/Library/Android/sdk</code>). In <b>SDK Manager</b>, install <b>Android 15 (API 35)</b> and <b>Android SDK Platform-Tools</b>.</span></label></li>
+      <li><label><input type="checkbox" id="s1-p2"><span>Add <code>ANDROID_HOME</code> and <code>platform-tools</code> to <code>~/.zshrc</code>, reload your Terminal (<code>zsh</code>), create <code>~/dev</code>, and confirm <code>adb</code> works.</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">adb version
+java -version
+mkdir -p ~/dev</code></pre></div>
+        <details><summary>Show troubleshooting tip if adb isn't found in zsh</summary>
+          <p>Append your Android SDK paths to <code>~/.zshrc</code> (or install via Homebrew with <code>brew install --cask android-platform-tools</code>), then reload your shell:</p>
+          <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">cat &lt;&lt; 'EOF' &gt;&gt; ~/.zshrc
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$PATH:$ANDROID_HOME/platform-tools"
+EOF
+source ~/.zshrc
+adb version</code></pre></div>
+          <p>Note: macOS includes Android Studio's bundled Java runtime inside <code>/Applications/Android Studio.app/Contents/jbr/Contents/Home</code>, so <code>./gradlew</code> works even if <code>java</code> isn't installed globally.</p>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s1-p3"><span>In Android Studio, choose <b>New Project → Empty Activity</b> (Jetpack Compose). Set Name to <b>PulseLauncher</b>, Package name to <code>com.example.pulselauncher</code>, Save location to <code>~/dev/PulseLauncher</code>, and Minimum SDK to <b>API 26 (Android 8.0)</b>.</span></label></li>
+      <li><label><input type="checkbox" id="s1-p4"><span>Open <b>Device Manager</b> and create a <b>Pixel 8</b> virtual device running API 35 — pick the <b><code>arm64-v8a</code></b> image on Apple Silicon (or <b><code>x86_64</code></b> on Intel) — or connect a real Android phone with Developer Options → USB Debugging or Wireless Debugging. Verify it in Terminal:</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">cd ~/dev/PulseLauncher
+adb devices
+./gradlew assembleDebug</code></pre></div>
+      </li>
+      <li><label><input type="checkbox" id="s1-p5"><span>Press <b>Run (Control+R / ⌃R)</b> in Android Studio to install PulseLauncher on your emulator or phone. Open the <b>Logcat</b> tool window and filter by <code>package:com.example.pulselauncher</code>.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>A launcher is a regular Android APK that handles the Home intent and sits on the OS's critical path after every Home press.</li>
+      <li>Kotlin + Jetpack Compose handle modern launcher UI cleanly, with <code>AndroidView</code> reserved for View-based App Widgets.</li>
+      <li>On macOS, store projects at <code>~/dev/PulseLauncher</code> (outside iCloud Drive), pick native <code>arm64-v8a</code> images on Apple Silicon (accelerated by <code>Hypervisor.framework</code>), and add <code>platform-tools</code> to <code>~/.zshrc</code>.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Do you need root access or system privileges to build a custom Android launcher?</summary><p>No. Any regular APK can declare a Home Activity and be chosen by the user as the default Home app via system Settings or <code>RoleManager</code>.</p></details>
+      <details><summary>Why does minSdk 26 make a great baseline for a launcher learning project?</summary><p>API 26 (Android 8.0) introduced Adaptive Icons and modern notification channels while covering the vast majority of active Android devices.</p></details>
+      <details><summary>Why should macOS developers avoid storing Android projects inside iCloud Drive?</summary><p>iCloud-synced <code>Desktop</code> and <code>Documents</code> folders can lock Gradle caches, offload build artifacts to the cloud, and slow or break builds.</p></details>
+      <details><summary>Which emulator system image and Gradle command should you use on an Apple Silicon Mac?</summary><p>Use <code>arm64-v8a</code> emulator images (accelerated automatically by Apple's <code>Hypervisor.framework</code>) and run <code>./gradlew</code> in Terminal (<code>zsh</code>), such as <code>./gradlew assembleDebug</code>.</p></details>
+      <details><summary>Why will we still touch Android Views briefly later in this guide?</summary><p>Because Android App Widgets render as <code>AppWidgetHostView</code>, which is a classic View wrapped inside Compose's <code>AndroidView</code>.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s1-rev"> I've reviewed Section 1 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 1</summary><textarea data-note="sec-1" rows="4" placeholder="Record your Mac chip (Apple Silicon/Intel), emulator name, SDK path, or any setup snags you solved..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 2 ================= -->
+<section class="band sec alt" id="sec-2" data-minutes="85"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 2 · Phase 1: Foundations &amp; Setup · 85 minutes</p>
+      <h2>Kotlin &amp; Jetpack Compose Essentials for Launchers</h2>
+      <p class="goal-line">Learn the exact Kotlin syntax and Compose UI building blocks you will use constantly to render app grids, handle search filters, and keep launcher state predictable.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:40">Practice 40 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>The Kotlin toolkit you will use every day</h4>
+      <p>Kotlin catches missing values before your app ships with nullable types (<code>String?</code> vs <code>String</code>). <code>val</code> declares a read-only reference; <code>var</code> allows reassignment. For launcher items, <code>data class</code> gives you free equality checks and <code>copy()</code>, while <code>sealed interface</code> models closed choices like grid items (an app shortcut, a folder, or a widget).</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">data class AppEntry(
+    val id: String,
+    val label: String,
+    val packageName: String,
+    val className: String,
+    val badgeCount: Int = 0
+)
+
+sealed interface HomeSlot {
+    val page: Int
+    val col: Int
+    val row: Int
+    data class Shortcut(override val page: Int, override val col: Int, override val row: Int, val app: AppEntry) : HomeSlot
+    data class Folder(override val page: Int, override val col: Int, override val row: Int, val name: String, val apps: List&lt;AppEntry&gt;) : HomeSlot
+}
+
+val title: String = maybeLabel ?: "Unknown app"   // Elvis operator fallback</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Use val and data classes for immutable UI state, sealed interfaces for distinct home slot types, and Kotlin null-safety to prevent launcher crashes.”</p>
+      <label class="got"><input type="checkbox" id="s2-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>The Compose mental model: State → UI → Events</h4>
+      <p class="like"><b>Think of it like</b> a spreadsheet formula. You don't manually paint cells when a number changes — you declare the formula once, update the input cell (state), and Compose automatically redraws only the affected UI.</p>
+      <p>Every UI piece is a <code>@Composable</code> function. When state changes (for instance, the user types <code>"cam"</code> into the search box), Compose <b>recomposes</b> the functions reading that state. Keep composables pure and fast — never run disk reads or <code>PackageManager</code> calls directly inside the function body.</p>
+      <p class="say"><b>Key takeaway:</b> “UI is a function of state: events flow up to update StateFlow, and new immutable state flows down into composables.”</p>
+      <label class="got"><input type="checkbox" id="s2-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Layout primitives: Box, Column, Row &amp; LazyVerticalGrid</h4>
+      <ul>
+        <li><code>Box</code> stacks children on top of each other (wallpaper scrim under icons under drag overlay).</li>
+        <li><code>Column</code> stacks vertically (status bar spacer → grid → search pill → dock).</li>
+        <li><code>Row</code> places items side by side (dock icons, header actions).</li>
+        <li><code>LazyVerticalGrid</code> renders only the app icons currently visible on screen — essential once a user has 150+ installed apps.</li>
+      </ul>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">LazyVerticalGrid(
+    columns = GridCells.Fixed(4),
+    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp)
+) {
+    items(apps, key = { it.id }) { app -&gt;
+        AppTile(app = app, onClick = { onLaunch(app) })
+    }
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Layer launcher surfaces with Box, structure vertical bands with Column, and always render large app lists lazily with stable keys.”</p>
+      <label class="got"><input type="checkbox" id="s2-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Modifier order matters (a classic Compose surprise)</h4>
+      <p>Modifiers wrap a composable from the <b>outside in</b>. Putting <code>padding()</code> before <code>clickable()</code> shrinks the tappable area; putting <code>clickable()</code> before <code>padding()</code> makes the whole padded tile easy to tap — much better for launcher ergonomics.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">// Good: the entire 12dp-padded tile is clickable and shows a rounded ripple
+Modifier
+    .clip(RoundedCornerShape(16.dp))
+    .clickable(onClick = onClick)
+    .padding(12.dp)</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Chain clip and clickable before padding so launcher icons get generous, accurately clipped touch targets.”</p>
+      <label class="got"><input type="checkbox" id="s2-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>State hoisting, ViewModel &amp; StateFlow</h4>
+      <p>Keep UI state inside a <code>ViewModel</code> surviving screen rotation and config changes, exposed as read-only <code>StateFlow&lt;LauncherUiState&gt;</code>. In Compose, read it with <code>collectAsStateWithLifecycle()</code> (from <code>lifecycle-runtime-compose</code>) so updates pause cleanly when another app covers the launcher.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">class HomeViewModel : ViewModel() {
+    private val _query = MutableStateFlow("")
+    val query: StateFlow&lt;String&gt; = _query.asStateFlow()
+
+    fun onQueryChange(next: String) {
+        _query.value = next
+    }
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Hoist launcher state into a ViewModel backed by StateFlow and collect it lifecycle-safely so Compose UIs stay testable and leak-free.”</p>
+      <label class="got"><input type="checkbox" id="s2-c5"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s2-p1"><span>Create <code>model/AppEntry.kt</code> containing a <code>data class AppEntry</code> and a sample list of 12 mock apps (Camera, Maps, Messages, Clock, Music, Notes, etc.) so you can design the grid before hooking up <code>LauncherApps</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s2-p2"><span>Create <code>ui/AppTile.kt</code> with a circular placeholder icon (using the app's first two letters and a tint color) above a single-line truncated label with <code>maxLines = 1</code> and <code>TextOverflow.Ellipsis</code>. Ensure the outer touch target is at least <code>48.dp</code>.</span></label>
+        <details><summary>Show worked solution for AppTile.kt</summary>
+          <div class="code" data-f="ui/AppTile.kt"><pre><code class="language-kotlin">package com.example.pulselauncher.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.pulselauncher.model.AppEntry
+
+@Composable
+fun AppTile(
+    app: AppEntry,
+    onClick: () -&gt; Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 76.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = app.label.take(2).uppercase(),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = app.label,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s2-p3"><span>Create <code>ui/HomeViewModel.kt</code> holding <code>allApps</code>, <code>query</code>, and a derived <code>filteredApps: StateFlow&lt;List&lt;AppEntry&gt;&gt;</code> using <code>combine</code> and <code>stateIn</code>.</span></label>
+        <details><summary>Show worked solution for HomeViewModel.kt</summary>
+          <div class="code" data-f="ui/HomeViewModel.kt"><pre><code class="language-kotlin">package com.example.pulselauncher.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pulselauncher.model.AppEntry
+import com.example.pulselauncher.model.sampleApps
+import kotlinx.coroutines.flow.*
+
+class HomeViewModel : ViewModel() {
+    private val _allApps = MutableStateFlow(sampleApps)
+    private val _query = MutableStateFlow("")
+    val query: StateFlow&lt;String&gt; = _query.asStateFlow()
+
+    val filteredApps: StateFlow&lt;List&lt;AppEntry&gt;&gt; = combine(_allApps, _query) { apps, q -&gt;
+        if (q.isBlank()) apps
+        else apps.filter { it.label.contains(q.trim(), ignoreCase = true) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), sampleApps)
+
+    fun onQueryChange(next: String) {
+        _query.value = next
+    }
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s2-p4"><span>Wire an <code>OutlinedTextField</code> search box and a 4-column <code>LazyVerticalGrid</code> in <code>MainActivity.kt</code>. Add a <code>@Preview(showBackground = true)</code> composable and confirm typing filters the mock grid smoothly on the emulator.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Kotlin's <code>data class</code>, <code>sealed interface</code>, and null-safety keep launcher data models expressive and crash-resistant.</li>
+      <li>Compose renders UI from immutable state: events update <code>StateFlow</code> in a <code>ViewModel</code>, and Compose recomposes only changed nodes.</li>
+      <li><code>Modifier</code> order runs outside-in: put <code>clip</code> and <code>clickable</code> before <code>padding</code> for generous touch targets.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why use a sealed interface instead of a plain class for HomeSlot?</summary><p>A sealed interface lets the compiler enforce exhaustive <code>when</code> branches so you never forget to handle a Folder, Shortcut, or Widget in layout or rendering code.</p></details>
+      <details><summary>What changes if you put padding() before clickable() on an app icon?</summary><p>The padded outer margin stops responding to taps and ripples, shrinking the effective hit target and making the launcher feel finicky.</p></details>
+      <details><summary>Why should LazyVerticalGrid receive a key parameter?</summary><p>Stable keys let Compose track each app tile across sorting, filtering, or installs without tearing down and recreating unchanged items.</p></details>
+      <details><summary>Why use collectAsStateWithLifecycle() instead of collectAsState()?</summary><p>It automatically pauses upstream flow collection while the launcher is in the background, conserving CPU and battery.</p></details>
+      <details><summary>Where should you never perform disk or PackageManager queries?</summary><p>Directly inside a <code>@Composable</code> function body, because recomposition can run many times per second and block the UI thread.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s2-rev"> I've reviewed Section 2 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 2</summary><textarea data-note="sec-2" rows="4" placeholder="Notes on Kotlin patterns, Compose layouts, or questions..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 3 ================= -->
+<section class="band sec" id="sec-3" data-minutes="90"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 3 · Phase 1: Foundations &amp; Setup · 90 minutes</p>
+      <h2>Becoming a Real Home Screen: Manifest, Intents &amp; Lifecycle</h2>
+      <p class="goal-line">Wire the exact manifest flags, intent filters, Back button behavior, wallpaper theme, and <code>RoleManager</code> flow that turn PulseLauncher into a genuine default Home app.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:40">Practice 40 min</span><span class="b-rev" style="flex-grow:15">Review 15 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>The three-line Home intent filter</h4>
+      <p>Android finds eligible launchers by querying for an exported <code>Activity</code> matching all three lines below. Drop <code>CATEGORY_DEFAULT</code> and Android's Home chooser will silently ignore your app!</p>
+      <div class="code" data-f="AndroidManifest.xml"><pre><code class="language-xml">&lt;activity
+    android:name=".MainActivity"
+    android:exported="true"
+    android:launchMode="singleTask"
+    android:clearTaskOnLaunch="true"
+    android:stateNotNeeded="true"
+    android:excludeFromRecents="true"
+    android:resumeWhilePausing="true"
+    android:windowSoftInputMode="adjustResize"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.HOME" /&gt;
+        &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “An Activity is only recognised as a Home screen when it declares ACTION_MAIN, CATEGORY_HOME, and CATEGORY_DEFAULT together.”</p>
+      <label class="got"><input type="checkbox" id="s3-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Critical launcher Activity attributes</h4>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Attribute</th><th>Why a launcher needs it</th></tr></thead>
+        <tbody>
+          <tr><td><code>launchMode="singleTask"</code></td><td>Keeps exactly one Home instance. Pressing Home reuses it via <code>onNewIntent()</code> instead of stacking copies.</td></tr>
+          <tr><td><code>clearTaskOnLaunch="true"</code></td><td>Clears any settings screen you pushed on top when the user returns to Home.</td></tr>
+          <tr><td><code>stateNotNeeded="true"</code></td><td>Allows Android to restart the launcher cleanly without restoring stale saved state after low-memory kills.</td></tr>
+          <tr><td><code>excludeFromRecents="true"</code></td><td>Hides the launcher itself from the Overview/Recents carousel.</td></tr>
+          <tr><td><code>resumeWhilePausing="true"</code></td><td>Lets the home screen animate smoothly as the previous app finishes pausing.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="say"><b>Key takeaway:</b> “singleTask, clearTaskOnLaunch, stateNotNeeded, and excludeFromRecents give a launcher its native OS feel and prevent duplicate back-stack bugs.”</p>
+      <label class="got"><input type="checkbox" id="s3-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Handling Home press (`onNewIntent`) &amp; Back press (`BackHandler`)</h4>
+      <p>When PulseLauncher is already visible and the user taps Home again, Android does <b>not</b> recreate <code>MainActivity</code> — it calls <code>onNewIntent(intent)</code>. Use that moment to close the app drawer, collapse open folders, clear search text, and snap back to the default home page.</p>
+      <p>Meanwhile, pressing Back on a normal app finishes the Activity. On the root Home screen, finishing would bounce awkwardly or reveal a blank frame. Intercept Back with Compose's <code>BackHandler</code>: if the drawer or a folder is open, close it; otherwise consume the press silently.</p>
+      <p class="say"><b>Key takeaway:</b> “Treat onNewIntent as your reset-to-home signal, and swallow the Back button at the root Home screen so the launcher never closes itself.”</p>
+      <label class="got"><input type="checkbox" id="s3-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Asking the user to set you as Default Home</h4>
+      <p>On Android 10+ (API 29+), use <code>RoleManager</code> to request <code>RoleManager.ROLE_HOME</code> with a single clean system dialog. On older API 26–28 devices, fall back to opening <code>Settings.ACTION_HOME_SETTINGS</code>. Always check whether you already hold the role first so you don't nag users.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">fun createHomeRoleIntent(context: Context): Intent {
+    return if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.Q) {
+        val rm = context.getSystemService(RoleManager::class.java)
+        if (rm.isRoleAvailable(RoleManager.ROLE_HOME) &amp;&amp; !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+            rm.createRequestRoleIntent(RoleManager.ROLE_HOME)
+        } else {
+            Intent(Settings.ACTION_HOME_SETTINGS)
+        }
+    } else {
+        Intent(Settings.ACTION_HOME_SETTINGS)
+    }
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Use RoleManager.ROLE_HOME on API 29+ and fall back to Settings.ACTION_HOME_SETTINGS on older devices.”</p>
+      <label class="got"><input type="checkbox" id="s3-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Showing the user's real live wallpaper behind Compose</h4>
+      <p>A real launcher lets Android draw the user's static or live wallpaper underneath the Activity window. Configure a theme in <code>themes.xml</code> with <code>android:windowShowWallpaper</code> set to <code>true</code> and a transparent <code>windowBackground</code>, then keep your root Compose surface background <code>Color.Transparent</code>.</p>
+      <div class="code" data-f="res/values/themes.xml"><pre><code class="language-xml">&lt;style name="Theme.PulseLauncher" parent="android:Theme.Material.NoActionBar"&gt;
+    &lt;item name="android:windowShowWallpaper"&gt;true&lt;/item&gt;
+    &lt;item name="android:windowBackground"&gt;@android:color/transparent&lt;/item&gt;
+    &lt;item name="android:statusBarColor"&gt;@android:color/transparent&lt;/item&gt;
+    &lt;item name="android:navigationBarColor"&gt;@android:color/transparent&lt;/item&gt;
+&lt;/style&gt;</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Pair windowShowWallpaper=true and a transparent windowBackground in XML with Color.Transparent at your Compose root to show the real Android wallpaper.”</p>
+      <label class="got"><input type="checkbox" id="s3-c5"> Got it</label>
+    </article>
+
+    <article class="concept wide">
+      <h4>Interactive Lab: Home Intent &amp; Launcher Lifecycle Simulator</h4>
+      <p>Toggle manifest flags and permissions below, then click the phone actions to watch how Android's resolver, task back stack, <code>LauncherApps</code> visibility, and <code>adb logcat</code> respond in real time.</p>
+      <div class="sim" id="intent-sim">
+        <div class="toggles">
+          <label><input type="checkbox" id="sim-home" checked> CATEGORY_HOME</label>
+          <label><input type="checkbox" id="sim-def" checked> CATEGORY_DEFAULT</label>
+          <label><input type="checkbox" id="sim-single" checked> launchMode="singleTask"</label>
+          <label><input type="checkbox" id="sim-wp" checked> windowShowWallpaper</label>
+          <label><input type="checkbox" id="sim-query" checked> QUERY_ALL_PACKAGES</label>
+        </div>
+        <div class="bar">
+          <button type="button" class="go" id="sim-btn-home">Press Home</button>
+          <button type="button" id="sim-btn-back">Press Back</button>
+          <button type="button" id="sim-btn-clock">Launch Clock</button>
+          <button type="button" id="sim-btn-install">Install App</button>
+          <button type="button" id="sim-btn-reset" class="ghost">Reset</button>
+        </div>
+        <div class="panes">
+          <div class="pane">
+            <h5><span>AndroidManifest.xml (live preview)</span><span id="sim-wp-badge" class="sim-badge ok">Wallpaper visible</span></h5>
+            <pre><code id="sim-manifest" class="language-xml"></code></pre>
+          </div>
+          <div class="pane">
+            <h5><span>System Home Resolver &amp; Task Stack</span><span id="sim-res-badge" class="sim-badge ok">Eligible Home</span></h5>
+            <p id="sim-res-msg" style="font-size:13px;color:#c9dfd4;margin:0 0 8px"></p>
+            <div style="font:600 12px 'JetBrains Mono',monospace;color:#9ec0af">Back stack (rightmost = foreground)</div>
+            <ul class="sim-stack" id="sim-stack"></ul>
+          </div>
+          <div class="pane">
+            <h5><span>LauncherApps.getActivityList()</span><span id="sim-vis-badge" class="sim-badge ok">Full visibility</span></h5>
+            <p id="sim-vis-msg" style="font-size:13px;color:#c9dfd4;margin:0 0 6px"></p>
+            <div class="sim-apps" id="sim-apps"></div>
+          </div>
+          <div class="pane">
+            <h5><span>adb logcat (ActivityTaskManager)</span></h5>
+            <pre class="sim-log" id="sim-log"></pre>
+          </div>
+        </div>
+      </div>
+      <label class="got"><input type="checkbox" id="s3-sim"> Tried toggling flags and watching the resolver &amp; stack</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s3-p1"><span>Update <code>app/src/main/AndroidManifest.xml</code> with <code>CATEGORY_HOME</code>, <code>CATEGORY_DEFAULT</code>, and the five launcher attributes from the table above.</span></label></li>
+      <li><label><input type="checkbox" id="s3-p2"><span>Update <code>res/values/themes.xml</code> to set <code>windowShowWallpaper="true"</code> and transparent backgrounds. In <code>MainActivity.kt</code>, remove any solid opaque <code>Surface</code> fill on the root container so the wallpaper shines right through.</span></label></li>
+      <li><label><input type="checkbox" id="s3-p3"><span>Override <code>onNewIntent</code> in <code>MainActivity.kt</code> to reset the search query and close the drawer (add a Logcat line so you can verify it fires), and add a Compose <code>BackHandler</code> at the root.</span></label>
+        <details><summary>Show worked solution for MainActivity.kt lifecycle hooks</summary>
+          <div class="code" data-f="MainActivity.kt"><pre><code class="language-kotlin">override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+        Log.d("PulseLauncher", "Home pressed while running -&gt; resetting UI")
+        viewModel.onHomePressed()
+    }
+}
+
+// Inside setContent { ... }:
+BackHandler(enabled = true) {
+    if (query.isNotEmpty()) {
+        viewModel.onQueryChange("")
+    }
+    // Otherwise intentionally consume Back so Home never finishes.
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s3-p4"><span>Run PulseLauncher, then set it as the default Home app on your emulator either through <b>Settings → Apps → Default apps → Home app</b> or via Terminal (<code>zsh</code>) <code>adb</code>:</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">adb shell cmd role add-role-holder android.app.role.HOME com.example.pulselauncher
+# To restore Pixel Launcher later:
+# adb shell cmd role add-role-holder android.app.role.HOME com.google.android.apps.nexuslauncher</code></pre></div>
+      </li>
+      <li><label><input type="checkbox" id="s3-p5"><span>Open Chrome or Settings on the emulator, press the Home button, press Back twice, and confirm in Logcat that <code>onNewIntent</code> runs without recreating <code>MainActivity</code>.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li><code>ACTION_MAIN</code> + <code>CATEGORY_HOME</code> + <code>CATEGORY_DEFAULT</code> must all appear together for Android to treat your Activity as a Home screen.</li>
+      <li><code>singleTask</code> + <code>clearTaskOnLaunch</code> + <code>stateNotNeeded</code> + <code>excludeFromRecents</code> keep the task stack clean and instant.</li>
+      <li><code>onNewIntent()</code> resets your UI when Home is tapped while running; <code>BackHandler</code> swallows Back at the root screen.</li>
+      <li>Use <code>RoleManager.ROLE_HOME</code> on Android 10+ and <code>windowShowWallpaper=true</code> to render over the real system wallpaper.</li>
+    </ul>
+    <div class="check">
+      <details><summary>What happens if you include CATEGORY_HOME but forget CATEGORY_DEFAULT?</summary><p>Android's Home intent resolver omits your Activity from the Default Home app picker, so pressing Home will never launch it.</p></details>
+      <details><summary>What happens if you forget launchMode="singleTask" on a launcher?</summary><p>Every Home press can spawn another copy of MainActivity onto the back stack, wasting memory and causing Back to step through old Home screens.</p></details>
+      <details><summary>Which callback fires when the user presses Home while your launcher is already open?</summary><p><code>onNewIntent(intent)</code> — assuming <code>launchMode="singleTask"</code> is configured.</p></details>
+      <details><summary>Why does pressing Back on the root Home screen need BackHandler?</summary><p>Without intercepting it, Android finishes MainActivity as if it were a normal app, which causes flicker or an immediate relaunch loop.</p></details>
+      <details><summary>How do you switch back to the stock emulator launcher quickly from Terminal?</summary><p>Run <code>adb shell cmd role add-role-holder android.app.role.HOME com.google.android.apps.nexuslauncher</code> (or change it in Android Settings).</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s3-rev"> I've reviewed Section 3 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 3</summary><textarea data-note="sec-3" rows="4" placeholder="Notes on intent flags, wallpaper themes, or adb role commands..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 4 ================= -->
+<section class="band sec alt" id="sec-4" data-minutes="80"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 4 · Phase 2: UX &amp; Visual Design · 80 minutes</p>
+      <h2>Launcher UX Design: Ergonomics, Grids &amp; Mental Models</h2>
+      <p class="goal-line">Before adding real system data, design how PulseLauncher <em>feels</em> in one hand — choosing an archetype, respecting thumb reach, sizing touch targets, and handling Edge-to-Edge insets.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:35">Practice 35 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>The four core launcher archetypes</h4>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Archetype</th><th>Strength</th><th>Design trade-off</th></tr></thead>
+        <tbody>
+          <tr><td><b>Grid + Drawer</b> (Pixel, Nova)</td><td>Familiar, visual, supports rich widgets</td><td>Can feel cluttered without disciplined defaults</td></tr>
+          <tr><td><b>Minimalist / List</b> (Niagara, Olauncher)</td><td>Fast one-handed text/alphabet list, calm focus</td><td>Gives up traditional spatial widget canvases</td></tr>
+          <tr><td><b>Widget-First</b> (Smart, Lawnchair setups)</td><td>At-a-glance info without opening apps</td><td>Slower to set up; layout breakage on rotation/fold</td></tr>
+          <tr><td><b>Gesture-First</b> (KISS, Pie-style)</td><td>Zero-clutter screen + instant search launch</td><td>Steeper learning curve; low discoverability</td></tr>
+        </tbody>
+      </table></div>
+      <p class="say"><b>Key takeaway:</b> “Pick one primary mental model before writing layout code — PulseLauncher uses a thumb-friendly Grid + Drawer with instant search.”</p>
+      <label class="got"><input type="checkbox" id="s4-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>The Thumb Zone &amp; one-handed reachability</h4>
+      <p class="like"><b>Think of it like</b> a kitchen counter. Put the kettle and mug right in front of you (the bottom third of the screen); store the holiday baking pan on the top shelf (the top corners under the status bar).</p>
+      <ul>
+        <li><b>Easy zone (bottom 40%):</b> Dock, search bar, most-used apps, drawer drag handle.</li>
+        <li><b>Stretch zone (middle 30%):</b> Secondary apps, folders, medium widgets.</li>
+        <li><b>Hard zone (top 30%):</b> Glanceable clock/weather/date — information you <em>read</em>, not buttons you tap with one thumb.</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “Place frequent interactive controls (dock, search bar, primary apps) in the bottom 40% of the screen and passive widgets near the top.”</p>
+      <label class="got"><input type="checkbox" id="s4-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Fitts's Law &amp; the 48dp touch target rule</h4>
+      <p>Fitts's Law says larger, closer targets are faster and less error-prone to tap. On Android, every interactive icon cell should be <b>at least 48×48 dp</b> (ideally 64–76dp tall including its label and padding). Crowding 6 columns with 64dp icons on a 360dp-wide phone leaves zero breathing room and causes mis-taps.</p>
+      <p class="say"><b>Key takeaway:</b> “Keep icon visuals crisp at 48–56dp while giving the surrounding clickable cell generous padding and at least 48×48dp hit area.”</p>
+      <label class="got"><input type="checkbox" id="s4-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Information hierarchy: Dock vs Home Pages vs Drawer</h4>
+      <ol class="steps">
+        <li><b>Dock (4–5 apps):</b> Always visible on every page — Phone, Messages, Browser, Camera.</li>
+        <li><b>Primary Home Page:</b> Daily drivers + 1–2 high-value widgets (Clock, Calendar).</li>
+        <li><b>Extra Home Pages:</b> Grouped contexts (Work, Media, Travel).</li>
+        <li><b>App Drawer:</b> Everything else, sorted A–Z with instant search.</li>
+      </ol>
+      <p class="say"><b>Key takeaway:</b> “Separate permanence from completeness: Dock = constant, Home = curated daily workspace, Drawer = complete searchable catalogue.”</p>
+      <label class="got"><input type="checkbox" id="s4-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Edge-to-Edge layout &amp; WindowInsets</h4>
+      <p>On Android 15 (API 35), edge-to-edge drawing is enforced by default: your launcher extends under the status bar, camera cutout, and bottom gesture pill. Never hard-code <code>24.dp</code> top padding! Use Compose's <code>WindowInsets.safeDrawing</code> (or <code>statusBarsPadding()</code> and <code>navigationBarsPadding()</code>) so the wallpaper bleeds edge-to-edge while icons stay safely clear of system chrome.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">enableEdgeToEdge()   // in MainActivity.onCreate(), before setContent
+
+Column(
+    modifier = Modifier
+        .fillMaxSize()
+        .windowInsetsPadding(WindowInsets.systemBars)
+        .padding(horizontal = 16.dp)
+) { /* Home header, grid, search pill, dock */ }</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Let wallpapers bleed edge-to-edge across the entire display, while guarding interactive icons and dock rows with WindowInsets.systemBars.”</p>
+      <label class="got"><input type="checkbox" id="s4-c5"> Got it</label>
+    </article>
+
+    <article class="concept wide">
+      <h4>Interactive Lab: Live Launcher Design &amp; Grid Playground</h4>
+      <p>Experiment with grid density, icon masks, dock slots, search placement, wallpapers, and scrims. Watch the live phone preview, ergonomics audit, and generated Kotlin <code>LauncherDesignSpec</code> update instantly.</p>
+      <div class="design-lab" id="design-lab">
+        <div class="phone-wrap">
+          <div class="phone-frame wp-dark" id="lab-phone" aria-label="Interactive Android launcher mockup">
+            <div class="phone-scrim" id="lab-scrim"></div>
+            <div class="phone-thumb" id="lab-thumb"></div>
+            <div class="phone-ui" id="lab-ui">
+              <div class="phone-status"><span>9:41</span><span>5G · 92%</span></div>
+              <div class="phone-search" id="lab-search-top" style="display:none"><span>Search apps…</span></div>
+              <div class="phone-grid" id="lab-grid"></div>
+              <div class="phone-search" id="lab-search-bottom"><span>Search apps…</span></div>
+              <div class="phone-dock" id="lab-dock"></div>
+              <div class="phone-gesture"></div>
+            </div>
+          </div>
+          <span style="font-size:13px;color:var(--mute)">Simulated 390×844dp phone viewport</span>
+        </div>
+
+        <div class="lab-panel">
+          <div class="lab-controls">
+            <label class="ctrl">Columns: <span class="val" id="lab-cols-val">4</span>
+              <input type="range" id="lab-cols" min="4" max="6" step="1" value="4">
+            </label>
+            <label class="ctrl">Rows: <span class="val" id="lab-rows-val">5</span>
+              <input type="range" id="lab-rows" min="4" max="7" step="1" value="5">
+            </label>
+            <label class="ctrl">Icon size: <span class="val" id="lab-size-val">54dp</span>
+              <input type="range" id="lab-size" min="44" max="64" step="2" value="54">
+            </label>
+            <label class="ctrl">Dock slots: <span class="val" id="lab-dock-val">4</span>
+              <input type="range" id="lab-dock-count" min="4" max="5" step="1" value="4">
+            </label>
+            <label class="ctrl">Icon shape
+              <select id="lab-shape">
+                <option value="squircle">Squircle (28%)</option>
+                <option value="circle">Circle (50%)</option>
+                <option value="rounded">Rounded (18%)</option>
+                <option value="teardrop">Teardrop</option>
+              </select>
+            </label>
+            <label class="ctrl">Search position
+              <select id="lab-search">
+                <option value="bottom">Bottom (thumb-friendly)</option>
+                <option value="top">Top (classic)</option>
+                <option value="hidden">Hidden (swipe-up)</option>
+              </select>
+            </label>
+            <label class="ctrl">Wallpaper preset
+              <select id="lab-wp">
+                <option value="dark">Deep forest (dark)</option>
+                <option value="bright">Morning mist (bright)</option>
+                <option value="sunset">Warm sunset (mixed)</option>
+              </select>
+            </label>
+            <label class="ctrl">Scrim opacity: <span class="val" id="lab-scrim-val">25%</span>
+              <input type="range" id="lab-scrim-range" min="0" max="60" step="5" value="25">
+            </label>
+            <label class="ctrl check-ctrl"><input type="checkbox" id="lab-labels" checked> Show app labels</label>
+            <label class="ctrl check-ctrl"><input type="checkbox" id="lab-thumb-toggle"> Show thumb-zone overlay</label>
+          </div>
+
+          <div class="audit-row" id="lab-audit" aria-live="polite"></div>
+
+          <div class="code" data-f="LauncherDesignSpec.kt (live generated)">
+            <pre><code id="lab-kotlin" class="language-kotlin"></code></pre>
+          </div>
+        </div>
+      </div>
+      <label class="got"><input type="checkbox" id="s4-lab"> Designed my target grid &amp; verified ergonomics above</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s4-p1"><span>Use the playground above to pick a grid you genuinely love (try switching to <b>Morning mist</b> with <b>0% scrim</b> to see why scrims matter, and turn on the <b>Thumb-zone overlay</b>). Copy the generated <code>LauncherDesignSpec.kt</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s4-p2"><span>Create <code>design/LauncherDesignSpec.kt</code> in PulseLauncher with your chosen columns, rows, icon size, corner shape, dock size, and search bar placement.</span></label></li>
+      <li><label><input type="checkbox" id="s4-p3"><span>Call <code>enableEdgeToEdge()</code> in <code>MainActivity.onCreate()</code> and wrap your home screen layout with <code>WindowInsets.systemBars</code> padding so neither the top clock nor the bottom gesture pill collides with your icons or dock.</span></label>
+        <details><summary>Show worked solution for edge-to-edge dock shell</summary>
+          <div class="code" data-f="ui/HomeShell.kt"><pre><code class="language-kotlin">@Composable
+fun HomeShell(
+    spec: LauncherDesignSpec,
+    content: @Composable ColumnScope.() -&gt; Unit,
+    dockContent: @Composable RowScope.() -&gt; Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.systemBars)
+            .padding(horizontal = 16.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f), content = content)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+            content = dockContent
+        )
+    }
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s4-p4"><span>Test PulseLauncher on the emulator in both <b>Gesture navigation</b> and <b>3-button navigation</b> (Settings → System → Navigation mode) to confirm your dock stays cleanly above both bars.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Choose a clear launcher archetype before coding; keep interactive targets in the bottom thumb zone.</li>
+      <li>Respect Fitts's Law and Android's <code>48dp</code> minimum touch target when sizing columns and icon padding.</li>
+      <li>Use <code>enableEdgeToEdge()</code> and <code>WindowInsets.systemBars</code> so wallpapers bleed full-screen while controls stay safe under notches and navigation bars.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why is placing the search bar at the bottom usually better than at the top?</summary><p>On tall modern phones (6.3–6.8″), the bottom third sits comfortably inside natural thumb reach, enabling instant one-handed launching.</p></details>
+      <details><summary>What happens if you hard-code 24.dp top padding instead of using WindowInsets?</summary><p>On phones with tall punch-hole cutouts or 3-button nav bars, content clips behind the clock or overlaps system buttons.</p></details>
+      <details><summary>What is the minimum recommended clickable touch target size on Android?</summary><p>48×48 dp — even if the icon artwork itself is drawn slightly smaller.</p></details>
+      <details><summary>What separates the Dock from the primary Home page?</summary><p>The Dock remains fixed across all home pages for the 4–5 most frequent actions, while Home pages change as the user swipes horizontally.</p></details>
+      <details><summary>Why test both Gesture and 3-button navigation modes?</summary><p>Gesture navigation reserves a short bottom pill inset (~24dp) while 3-button navigation reserves a taller opaque/translucent bar (~48dp).</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s4-rev"> I've reviewed Section 4 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 4</summary><textarea data-note="sec-4" rows="4" placeholder="Write down your chosen LauncherDesignSpec dimensions and why..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 5 ================= -->
+<section class="band sec" id="sec-5" data-minutes="85"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 5 · Phase 2: UX &amp; Visual Design · 85 minutes</p>
+      <h2>Visual Design: Wallpapers, Scrims, Adaptive Icons &amp; Material You</h2>
+      <p class="goal-line">Make app labels readable over <em>any</em> photo a user sets as wallpaper, adapt colors automatically with Material You, and understand how Android masks Adaptive and Themed Icons.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:40">Practice 40 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>Designing legible UI over unpredictable wallpapers</h4>
+      <p>In a normal app, you control the background hex code. In a launcher, the user might pick pitch black, bright snow, or a noisy neon photo! Keep text crisp with two subtle tools:</p>
+      <ul>
+        <li><b>Gradient scrims:</b> Soft vertical black/white fades at the top (status bar) and bottom (dock/labels) instead of a heavy flat dim box.</li>
+        <li><b>Subtle text shadow:</b> A crisp 1–2dp dark drop shadow behind white labels preserves contrast across bright patches without making text look fuzzy.</li>
+      </ul>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">TextStyle(
+    fontSize = 12.sp,
+    color = labelColor,
+    shadow = if (useLightText) Shadow(
+        color = Color.Black.copy(alpha = 0.65f),
+        offset = Offset(0f, 1.5f),
+        blurRadius = 4f
+    ) else null
+)</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Assume zero control over the user's wallpaper: combine soft vertical scrims with a crisp drop shadow behind light labels.”</p>
+      <label class="got"><input type="checkbox" id="s5-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Reading WallpaperColors &amp; HINT_SUPPORTS_DARK_TEXT</h4>
+      <p>Android 8.1+ (API 27+) lets you ask <code>WallpaperManager</code> whether the current wallpaper is bright or dark via <code>WallpaperColors.colorHints</code>. When <code>HINT_SUPPORTS_DARK_TEXT</code> is set, switch status icons and app labels to dark ink so white text never vanishes on snowy or pastel photos.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">fun wallpaperPrefersDarkText(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.O_MR1) return false
+    val wm = WallpaperManager.getInstance(context)
+    val colors = wm.getWallpaperColors(WallpaperManager.FLAG_SYSTEM) ?: return false
+    return (colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT) != 0
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Listen for WallpaperColors changes and check HINT_SUPPORTS_DARK_TEXT to flip status bar icons and labels between light and dark automatically.”</p>
+      <label class="got"><input type="checkbox" id="s5-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Adaptive Icons anatomy (API 26+)</h4>
+      <p class="like"><b>Think of it like</b> printing a sticker with bleed margins. The artwork is <code>108×108dp</code>, the launcher cuts a <code>72×72dp</code> cookie-cutter shape (circle, squircle, teardrop), and the logo must stay inside the central <code>66×66dp</code> safe zone so no mask ever slices off a corner.</p>
+      <ul>
+        <li><b>Two layers:</b> Background (opaque) + Foreground (transparent) move subtly independently during parallax/drag animations.</li>
+        <li><b>Monochrome layer (API 33+):</b> Used for Android's themed Material You icons — tint the monochrome drawable with your surface palette when users opt in.</li>
+        <li><b>Legacy icons:</b> Pre-API-26 apps ship a single flat icon. Frame them inside a soft rounded white badge plate so your grid looks visually unified.</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “Adaptive icons separate background, foreground, and optional monochrome layers inside a 108dp canvas masked to a 72dp viewport.”</p>
+      <label class="got"><input type="checkbox" id="s5-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Material You dynamic colors (API 31+) with fallback</h4>
+      <p>Android 12 (API 31) introduced wallpaper-derived palettes exposed in Compose via <code>dynamicDarkColorScheme(context)</code> and <code>dynamicLightColorScheme(context)</code>. Always pair them with a curated fallback palette so Android 8–11 devices still look intentional and cohesive.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">@Composable
+fun PulseTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = true,
+    content: @Composable () -&gt; Unit
+) {
+    val context = LocalContext.current
+    val colorScheme = when {
+        dynamicColor &amp;&amp; Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S -&gt;
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        darkTheme -&gt; DarkFallbackScheme
+        else -&gt; LightFallbackScheme
+    }
+    MaterialTheme(colorScheme = colorScheme, content = content)
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Use dynamicColorScheme on API 31+ to harmonize your drawer, dock, and folders with the wallpaper, while keeping a crisp fallback theme.”</p>
+      <label class="got"><input type="checkbox" id="s5-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Typography, spacing &amp; optical alignment</h4>
+      <ul>
+        <li>Always size text in <code>sp</code> (not <code>dp</code>) so user font-scaling accessibility settings work naturally.</li>
+        <li>Keep grid labels at <code>12.sp–13.sp</code>, <code>maxLines = 1</code>, <code>TextOverflow.Ellipsis</code>, and consistent icon-to-label gap (<code>6.dp</code>).</li>
+        <li>Match outer horizontal margin to roughly half the space between columns for balanced rhythm.</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “Use sp units, single-line ellipsised labels, and balanced icon-to-label spacing so grids stay readable even at large font sizes.”</p>
+      <label class="got"><input type="checkbox" id="s5-c5"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s5-p1"><span>Create <code>ui/theme/PulseTheme.kt</code> supporting Material You <code>dynamicColorScheme</code> on API 31+ plus your own Light and Dark fallback emerald-slate palettes.</span></label></li>
+      <li><label><input type="checkbox" id="s5-p2"><span>Add a subtle top/bottom vertical gradient scrim layer inside a root <code>Box</code> behind your home grid and dock, with alpha driven by your <code>LauncherDesignSpec.scrimAlpha</code>.</span></label>
+        <details><summary>Show worked solution for WallpaperScrim.kt</summary>
+          <div class="code" data-f="ui/WallpaperScrim.kt"><pre><code class="language-kotlin">@Composable
+fun WallpaperScrim(scrimAlpha: Float, preferDarkText: Boolean) {
+    val base = if (preferDarkText) Color.White else Color.Black
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    0.0f to base.copy(alpha = scrimAlpha * 0.85f),
+                    0.25f to Color.Transparent,
+                    0.65f to Color.Transparent,
+                    1.0f to base.copy(alpha = scrimAlpha)
+                )
+            )
+    )
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s5-p3"><span>Create a reactive <code>observeWallpaperColors(context)</code> helper using <code>WallpaperManager.addOnColorsChangedListener</code> inside a <code>DisposableEffect</code> (or <code>callbackFlow</code>) to flip both your label color and status bar icon appearance via <code>WindowInsetsControllerCompat.isAppearanceLightStatusBars</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s5-p4"><span>Switch your emulator wallpaper between a bright white/sky photo and a dark night photo (long-press empty area of Stock Settings → Wallpaper &amp; style) and verify your text and status bar clock stay legible on both.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Combine soft vertical gradient scrims and subtle light-text drop shadows so labels stay crisp over any user photo.</li>
+      <li>Check <code>WallpaperColors.HINT_SUPPORTS_DARK_TEXT</code> to flip label and status-bar icon contrast automatically.</li>
+      <li>Adaptive icons use a <code>108dp</code> canvas, <code>72dp</code> masked viewport, <code>66dp</code> safe zone, and optional monochrome layer on API 33+.</li>
+      <li>Use <code>dynamicColorScheme</code> on API 31+ with a fallback palette for older devices.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why is a soft top/bottom gradient scrim better than a solid 50% black overlay?</summary><p>A gradient preserves the beauty and vibrancy of the wallpaper in the centre while adding contrast strictly behind status bar text, app labels, and the dock.</p></details>
+      <details><summary>What does HINT_SUPPORTS_DARK_TEXT tell your launcher?</summary><p>Android analyzed the wallpaper luminance and determined dark ink/icons will be easier to read than white ink/icons.</p></details>
+      <details><summary>What are the three sizes to know in an Adaptive Icon?</summary><p>108×108dp full canvas (with parallax bleed), 72×72dp visible masked viewport, and 66×66dp safe logo zone.</p></details>
+      <details><summary>Why do we still define fallback Light/Dark schemes when using Material You?</summary><p><code>dynamicDarkColorScheme</code> and <code>dynamicLightColorScheme</code> require Android 12 (API 31) or newer; devices on API 26–30 need a static palette.</p></details>
+      <details><summary>Why must app label font sizes use sp rather than dp?</summary><p><code>sp</code> scales with the user's system font-size accessibility preference, whereas <code>dp</code> ignores it.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s5-rev"> I've reviewed Section 5 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 5</summary><textarea data-note="sec-5" rows="4" placeholder="Notes on scrim values, icon masks, or Material You theme tweaks..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 6 ================= -->
+<section class="band sec alt" id="sec-6" data-minutes="90"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 6 · Phase 3: Core Engineering · 90 minutes</p>
+      <h2>Discovering, Caching &amp; Launching Installed Apps</h2>
+      <p class="goal-line">Replace mock apps with every real app installed on the device using <code>LauncherApps</code>, react live when apps are installed or removed, cache decoded icons off the main thread, and launch apps smoothly.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:45">Practice 45 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>LauncherApps vs PackageManager (always prefer LauncherApps)</h4>
+      <p>Older tutorials use <code>PackageManager.queryIntentActivities()</code>. Modern Android launchers should use <code>LauncherApps</code> instead: it automatically understands <b>Work Profiles</b> (<code>UserHandle</code>), provides properly badged icons, streams live install/uninstall callbacks, fetches app shortcuts, and opens apps securely across profiles.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">val launcherApps = context.getSystemService(LauncherApps::class.java)
+val userManager = context.getSystemService(UserManager::class.java)
+
+val apps = userManager.userProfiles.flatMap { profile -&gt;
+    launcherApps.getActivityList(null, profile).map { info -&gt;
+        AppEntry(
+            id = "${info.componentName.flattenToShortString()}:${profile.hashCode()}",
+            label = info.label.toString(),
+            packageName = info.applicationInfo.packageName,
+            className = info.componentName.className,
+            userHandle = profile
+        )
+    }
+}.sortedBy { it.label.lowercase() }</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Use LauncherApps rather than PackageManager so your launcher gets UserHandle/Work Profile support, live callbacks, and shortcuts automatically.”</p>
+      <label class="got"><input type="checkbox" id="s6-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Android 11+ package visibility &amp; QUERY_ALL_PACKAGES</h4>
+      <p>Starting in Android 11 (API 30), apps can only see a tiny subset of installed packages by default. A launcher must see <em>every</em> launchable app, so it declares <code>QUERY_ALL_PACKAGES</code> in <code>AndroidManifest.xml</code>.</p>
+      <div class="code" data-f="AndroidManifest.xml"><pre><code class="language-xml">&lt;uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+    tools:ignore="QueryAllPackagesPermission" /&gt;</code></pre></div>
+      <p>On Google Play, <code>QUERY_ALL_PACKAGES</code> is restricted — Home launchers are explicitly permitted, provided you submit the permissions declaration form showing your launcher's core functionality.</p>
+      <p class="say"><b>Key takeaway:</b> “Without QUERY_ALL_PACKAGES on API 30+, LauncherApps hides most user apps. Declare it and justify it as a core launcher use case if publishing to Google Play.”</p>
+      <label class="got"><input type="checkbox" id="s6-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Live updates with LauncherApps.Callback + callbackFlow</h4>
+      <p>Users install, update, and uninstall apps all day without restarting their phone. Register a <code>LauncherApps.Callback</code> and wrap it inside Kotlin's <code>callbackFlow</code> so your repository emits a fresh sorted list whenever packages change — and automatically unregisters when collection stops.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">fun observeApps(): Flow&lt;List&lt;AppEntry&gt;&gt; = callbackFlow {
+    val callback = object : LauncherApps.Callback() {
+        override fun onPackageAdded(packageName: String, user: UserHandle) { trySend(loadAll()) }
+        override fun onPackageRemoved(packageName: String, user: UserHandle) { trySend(loadAll()) }
+        override fun onPackageChanged(packageName: String, user: UserHandle) { trySend(loadAll()) }
+        override fun onPackagesAvailable(pkgs: Array&lt;String&gt;, user: UserHandle, replacing: Boolean) { trySend(loadAll()) }
+        override fun onPackagesUnavailable(pkgs: Array&lt;String&gt;, user: UserHandle, replacing: Boolean) { trySend(loadAll()) }
+    }
+    trySend(loadAll())
+    launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
+    awaitClose { launcherApps.unregisterCallback(callback) }
+}.flowOn(Dispatchers.IO)</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Bridge LauncherApps.Callback into a callbackFlow and unregister in awaitClose so your app list stays live without leaking memory.”</p>
+      <label class="got"><input type="checkbox" id="s6-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Async icon decoding &amp; LruCache (never block the main thread)</h4>
+      <p>Decoding 150 adaptive icon drawables into bitmaps during startup freezes the screen. Convert each <code>Drawable</code> on <code>Dispatchers.IO</code> at the exact pixel size your grid needs (e.g. <code>iconSizePx</code>), store the resulting <code>ImageBitmap</code> in an <code>LruCache&lt;String, ImageBitmap&gt;</code>, and invalidate that key when <code>onPackageChanged</code> fires.</p>
+      <p class="like"><b>Think of it like</b> keeping your favourite mugs on a drying rack next to the kettle instead of walking to the warehouse for every cup of coffee.</p>
+      <p class="say"><b>Key takeaway:</b> “Decode icons off the main thread at exact target pixel dimensions and cache them in an LruCache keyed by component + profile.”</p>
+      <label class="got"><input type="checkbox" id="s6-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Launching apps with smooth clip-reveal animation</h4>
+      <p>Launch apps using <code>launcherApps.startMainActivity(component, userHandle, sourceBounds, opts.toBundle())</code>. Passing <code>ActivityOptions.makeClipRevealAnimation</code> makes the app visually expand out of the tapped icon instead of popping in abruptly.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">fun launchApp(entry: AppEntry, sourceView: View, bounds: Rect?) {
+    val component = ComponentName(entry.packageName, entry.className)
+    val opts = ActivityOptions.makeClipRevealAnimation(
+        sourceView,
+        bounds?.left ?: 0,
+        bounds?.top ?: 0,
+        bounds?.width() ?: sourceView.width,
+        bounds?.height() ?: sourceView.height
+    )
+    launcherApps.startMainActivity(component, entry.userHandle, bounds, opts.toBundle())
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Always launch icons via launcherApps.startMainActivity with ActivityOptions so multi-profile apps work and opening animations feel native.”</p>
+      <label class="got"><input type="checkbox" id="s6-c5"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s6-p1"><span>Add <code>&lt;uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" /&gt;</code> to <code>AndroidManifest.xml</code> (alongside <code>xmlns:tools="http://schemas.android.com/tools"</code> on the root <code>&lt;manifest&gt;</code> tag if using <code>tools:ignore</code>).</span></label></li>
+      <li><label><input type="checkbox" id="s6-p2"><span>Create <code>data/AppRepository.kt</code> implementing <code>loadAll()</code>, <code>observeApps()</code>, and <code>launchApp()</code> with <code>LauncherApps</code>. Update <code>AppEntry</code> to include <code>userHandle: UserHandle</code> and filter out PulseLauncher's own package if you don't want it listed inside itself.</span></label></li>
+      <li><label><input type="checkbox" id="s6-p3"><span>Create <code>data/IconCache.kt</code> backed by <code>LruCache&lt;String, ImageBitmap&gt;</code> sized to ~16 MB (or 1/8th of max app heap) that loads badged icons on <code>Dispatchers.IO</code> using <code>info.getBadgedIcon(densityDpi)</code>.</span></label>
+        <details><summary>Show worked solution for IconCache.kt</summary>
+          <div class="code" data-f="data/IconCache.kt"><pre><code class="language-kotlin">class IconCache(
+    private val context: Context,
+    private val launcherApps: LauncherApps,
+    private val iconPx: Int
+) {
+    private val cache = object : LruCache&lt;String, ImageBitmap&gt;(250) {}
+
+    suspend fun getIcon(entry: AppEntry): ImageBitmap? {
+        cache.get(entry.id)?.let { return it }
+        return withContext(Dispatchers.IO) {
+            val component = ComponentName(entry.packageName, entry.className)
+            val info = launcherApps.getActivityList(entry.packageName, entry.userHandle)
+                .firstOrNull { it.componentName == component } ?: return@withContext null
+            val drawable = info.getBadgedIcon(context.resources.displayMetrics.densityDpi)
+            val bitmap = drawable.toBitmap(width = iconPx, height = iconPx).asImageBitmap()
+            cache.put(entry.id, bitmap)
+            bitmap
+        }
+    }
+
+    fun evictPackage(packageName: String) {
+        cache.snapshot().keys
+            .filter { it.startsWith("$packageName/") }
+            .forEach { cache.remove(it) }
+    }
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s6-p4"><span>Wire <code>AppRepository</code> into <code>HomeViewModel</code>, display real icons in <code>AppTile</code> with Compose's <code>Image(bitmap = ..., contentDescription = app.label)</code>, and tap any icon to launch it!</span></label></li>
+      <li><label><input type="checkbox" id="s6-p5"><span>Test live package updates by disabling/re-enabling or installing/uninstalling a test app from Terminal (<code>zsh</code>) while PulseLauncher is open (watch it appear/disappear instantly):</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash"># List installed third-party packages on your emulator
+adb shell pm list packages -3
+# Disable and re-enable an app (e.g., Photos) to verify live callback
+adb shell pm disable-user --user 0 com.google.android.apps.photos
+adb shell pm enable com.google.android.apps.photos</code></pre></div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li><code>LauncherApps</code> beats <code>PackageManager</code> for Work Profiles, badged icons, shortcuts, and live callbacks.</li>
+      <li><code>QUERY_ALL_PACKAGES</code> is mandatory on Android 11+ (API 30+) so the launcher sees all user apps.</li>
+      <li>Wrap <code>LauncherApps.Callback</code> in <code>callbackFlow</code> with <code>awaitClose</code>, decode icons on <code>Dispatchers.IO</code> into an <code>LruCache</code>, and launch apps via <code>startMainActivity()</code>.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Name two advantages of LauncherApps over PackageManager for launchers.</summary><p>Built-in Work Profile / <code>UserHandle</code> support with badged icons, live package change callbacks, shortcut access, and profile-safe launching via <code>startMainActivity</code>.</p></details>
+      <details><summary>What happens on Android 11+ if a launcher forgets QUERY_ALL_PACKAGES?</summary><p>Only a tiny handful of system/declared apps appear; most third-party apps disappear from the drawer.</p></details>
+      <details><summary>Why must you call unregisterCallback inside awaitClose {}?</summary><p>So Android drops the reference when the flow stops being collected, preventing memory leaks and wasted callbacks.</p></details>
+      <details><summary>Why decode icons with exact width/height pixel dimensions instead of full native size?</summary><p>Some apps bundle huge 512px or 1024px drawables; decoding down to your grid's exact pixel size dramatically cuts RAM usage and keeps scrolling silky.</p></details>
+      <details><summary>How can you test onPackageChanged quickly from macOS Terminal?</summary><p>Use <code>adb shell pm disable-user --user 0 &lt;pkg&gt;</code> and <code>adb shell pm enable &lt;pkg&gt;</code> while watching PulseLauncher update live.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s6-rev"> I've reviewed Section 6 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 6</summary><textarea data-note="sec-6" rows="4" placeholder="Notes on LauncherApps, icon sizes, or adb package tests..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 7 ================= -->
+<section class="band sec" id="sec-7" data-minutes="90"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 7 · Phase 3: Core Engineering · 90 minutes</p>
+      <h2>App Drawer, Instant Search &amp; Gesture Navigation</h2>
+      <p class="goal-line">Build a fluid swipe-up app drawer with keyboard-ready instant search, add multi-page horizontal home swiping with wallpaper parallax, and understand Android's gesture boundaries.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:45">Practice 45 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>App drawer UX patterns that feel effortless</h4>
+      <p>The drawer answers <em>“I know I installed it somewhere.”</em> Keep it scannable with three optional layers: a compact <b>Recent / Suggested</b> row at the top, an alphabetical <b>LazyVerticalGrid</b> in the middle, and a thumb-accessible <b>A–Z fast scrubber</b> along the right edge (mirrored cleanly on RTL locales).</p>
+      <p class="say"><b>Key takeaway:</b> “Design the drawer for fast retrieval: optional recent row, alphabetical grid, and thumb-friendly A–Z scrubbing.”</p>
+      <label class="got"><input type="checkbox" id="s7-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Instant search UX: prefix first, then fuzzy</h4>
+      <p>Don't just call <code>contains()</code> — typing <code>"ca"</code> should rank <b>Camera</b> and <b>Calendar</b> ahead of <b>Podcast</b>. Score matches in three tiers: exact prefix (highest), word-start prefix (<code>"Google Maps"</code> matching <code>"ma"</code>), and subsequence/substring (lowest). Wire the keyboard's <code>ImeAction.Search</code> key so hitting Enter launches the top result immediately!</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">fun rankApps(apps: List&lt;AppEntry&gt;, rawQuery: String): List&lt;AppEntry&gt; {
+    val q = rawQuery.trim().lowercase()
+    if (q.isEmpty()) return apps
+    return apps.mapNotNull { app -&gt;
+        val name = app.label.lowercase()
+        val score = when {
+            name.startsWith(q) -&gt; 0
+            name.split(' ', '-', '_').any { it.startsWith(q) } -&gt; 1
+            name.contains(q) -&gt; 2
+            else -&gt; return@mapNotNull null
+        }
+        score to app
+    }.sortedWith(compareBy({ it.first }, { it.second.label.lowercase() }))
+     .map { it.second }
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Rank prefix matches ahead of word-boundary and substring matches, and let the keyboard Search key launch the #1 hit instantly.”</p>
+      <label class="got"><input type="checkbox" id="s7-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Smooth swipe-up drawer with Compose touch physics</h4>
+      <p>Track a vertical drag offset on your drawer overlay (<code>Animatable</code> or <code>AnchoredDraggableState</code> in Foundation Compose) transitioning between <code>Closed</code> (full screen height below) and <code>Open</code> (<code>0f</code>). Always decide whether to snap open or closed using <b>both distance and fling velocity</b> — a quick short flick upward should pop the drawer right open.</p>
+      <p>Watch out for nested scroll conflicts: once the drawer is open and the user scrolls the app list back to the very top (<code>firstVisibleItemIndex == 0 &amp;&amp; firstVisibleItemScrollOffset == 0</code>), dragging further downward should hand control back to closing the drawer.</p>
+      <p class="say"><b>Key takeaway:</b> “Drive drawer open/close gestures with both position and fling velocity, and only hand downward drags back to closing when the list is at the top.”</p>
+      <label class="got"><input type="checkbox" id="s7-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Swipe-down gestures &amp; Android API boundaries</h4>
+      <p>Users love swiping down anywhere on the home screen to pull the notification shade. Because regular apps cannot call hidden status-bar APIs cleanly on modern Android, you have two realistic options:</p>
+      <ul>
+        <li><b>AccessibilityService global action:</b> Declare a tiny optional service calling <code>performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)</code> (requires explicit user opt-in in Accessibility Settings, clearly disclosed).</li>
+        <li><b>In-launcher search focus:</b> Bind swipe-down to focus the drawer's instant search bar and pop up the keyboard — zero extra permissions required!</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “Avoid hidden reflection APIs for pulling the notification shade; offer zero-permission search on swipe-down or an explicit opt-in AccessibilityService action.”</p>
+      <label class="got"><input type="checkbox" id="s7-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Multi-page HorizontalPager &amp; wallpaper parallax</h4>
+      <p>Wrap your home pages inside Compose's <code>HorizontalPager</code>. As the user swipes across pages, compute the normalized scroll fraction from <code>0f..1f</code> and pass it to <code>WallpaperManager.setWallpaperOffsets(windowToken, xOffset, 0.5f)</code> so wide panoramic wallpapers glide smoothly underneath the icons.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">val pagerState = rememberPagerState(pageCount = { pageCount })
+val view = LocalView.current
+val wm = remember { WallpaperManager.getInstance(view.context) }
+
+LaunchedEffect(pagerState.currentPage, pagerState.currentPageOffsetFraction, pageCount) {
+    val token = view.windowToken ?: return@LaunchedEffect
+    val maxIndex = (pageCount - 1).coerceAtLeast(1)
+    val fraction = ((pagerState.currentPage + pagerState.currentPageOffsetFraction) / maxIndex)
+        .coerceIn(0f, 1f)
+    wm.setWallpaperOffsets(token, fraction, 0.5f)
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Feed HorizontalPager's continuous scroll fraction into WallpaperManager.setWallpaperOffsets for tactile native-feeling parallax.”</p>
+      <label class="got"><input type="checkbox" id="s7-c5"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s7-p1"><span>Create <code>search/AppSearchRanker.kt</code> implementing the 3-tier <code>rankApps()</code> function from the card above. Update <code>HomeViewModel</code> to use it.</span></label></li>
+      <li><label><input type="checkbox" id="s7-p2"><span>Build <code>ui/AppDrawerSheet.kt</code> with an animated vertical offset (<code>Animatable</code>), a top search pill with <code>KeyboardOptions(imeAction = ImeAction.Search)</code> and <code>KeyboardActions(onSearch = { launchTopResult() })</code>, and your lazy app grid.</span></label>
+        <details><summary>Show worked solution for Drawer fling logic</summary>
+          <div class="code" data-f="ui/DrawerGesture.kt"><pre><code class="language-kotlin">suspend fun settleDrawer(
+    offsetY: Animatable&lt;Float, AnimationVector1D&gt;,
+    screenHeightPx: Float,
+    velocityY: Float,
+    onSettled: (isOpen: Boolean) -&gt; Unit
+) {
+    val shouldOpen = when {
+        velocityY &lt; -600f -&gt; true     // fast flick upward
+        velocityY &gt; 600f -&gt; false     // fast flick downward
+        else -&gt; offsetY.value &lt; screenHeightPx * 0.5f
+    }
+    offsetY.animateTo(
+        targetValue = if (shouldOpen) 0f else screenHeightPx,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+    )
+    onSettled(shouldOpen)
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s7-p3"><span>Wrap the home workspace in a 3-page <code>HorizontalPager</code> with a subtle page indicator row of dots right above the dock, and hook up <code>setWallpaperOffsets</code> parallax.</span></label></li>
+      <li><label><input type="checkbox" id="s7-p4"><span>Connect <code>onNewIntent</code> and <code>BackHandler</code> so pressing Home or Back while the drawer is open smoothly animates it closed, clears the search box, and dismisses the software keyboard via <code>LocalSoftwareKeyboardController.current?.hide()</code>.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Rank app search with prefix → word-start → substring priority, and launch the #1 match on keyboard Search.</li>
+      <li>Settle drawer gestures using both fling velocity and drag distance, and coordinate nested list scrolling cleanly.</li>
+      <li>Drive wallpaper parallax from <code>HorizontalPager</code> scroll fraction via <code>WallpaperManager.setWallpaperOffsets()</code>.</li>
+      <li>Respect Android API boundaries for swipe-down shade expansion rather than relying on private reflection APIs.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why should "ma" rank "Maps" and "Google Maps" higher than "Camera"?</summary><p>Users expect prefix and word-start matches first because they type the initials or start of the app name they want to open.</p></details>
+      <details><summary>Why shouldn't drawer open/close check only drag distance (50%)?</summary><p>A quick short flick upward often travels only 15–20% of the screen height; checking fling velocity makes the gesture feel responsive instead of snapping shut.</p></details>
+      <details><summary>When should dragging downward close an open App Drawer?</summary><p>Only when the drawer's internal scrolling grid is already scrolled all the way to the top (item 0, offset 0).</p></details>
+      <details><summary>Why is reflection against StatusBarManager discouraged for swipe-down shade?</summary><p>Hidden APIs are blocked or restricted across Android releases and OEM skins; use either an explicit opt-in AccessibilityService or zero-permission search.</p></details>
+      <details><summary>What happens when setWallpaperOffsets is called with a null windowToken?</summary><p>It throws or silently fails before the view attaches to a window — always guard with <code>val token = view.windowToken ?: return</code>.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s7-rev"> I've reviewed Section 7 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 7</summary><textarea data-note="sec-7" rows="4" placeholder="Notes on spring feel, search ranking, or gesture tuning..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 8 ================= -->
+<section class="band sec alt" id="sec-8" data-minutes="90"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 8 · Phase 3: Core Engineering · 90 minutes</p>
+      <h2>Home Screen Grid, Dock, Folders &amp; Drag-and-Drop</h2>
+      <p class="goal-line">Turn the home screen into a true customizable canvas with 2D grid coordinates, collision detection, long-press quick actions, dynamic app shortcuts, folders, and tactile drag-and-drop.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:45">Practice 45 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>Modeling a 2D home grid with collision checks</h4>
+      <p>Each item on a home screen lives at discrete integer coordinates: <code>page</code>, <code>col</code>, <code>row</code>, plus <code>spanX</code> and <code>spanY</code> (always <code>1×1</code> for apps/folders, larger for widgets). Before dropping an item, run a pure overlap check against every other item on the same page so two icons never stack invisibly in the same slot.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">data class GridRect(val col: Int, val row: Int, val spanX: Int = 1, val spanY: Int = 1) {
+    fun overlaps(other: GridRect): Boolean {
+        val xOverlap = col &lt; other.col + other.spanX &amp;&amp; col + spanX &gt; other.col
+        val yOverlap = row &lt; other.row + other.spanY &amp;&amp; row + spanY &gt; other.row
+        return xOverlap &amp;&amp; yOverlap
+    }
+
+    fun fitsIn(cols: Int, rows: Int): Boolean =
+        col &gt;= 0 &amp;&amp; row &gt;= 0 &amp;&amp; col + spanX &lt;= cols &amp;&amp; row + spanY &lt;= rows
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Represent home items with integer page/col/row/span coordinates and validate placement with pure GridRect overlap functions.”</p>
+      <label class="got"><input type="checkbox" id="s8-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Long-press quick menus &amp; dynamic App Shortcuts</h4>
+      <p>Pressing and holding an app icon triggers subtle haptic feedback (<code>HapticFeedbackType.LongPress</code>) and opens a compact floating menu with: <b>App Info</b> (<code>ACTION_APPLICATION_DETAILS_SETTINGS</code>), <b>Uninstall</b> (<code>ACTION_DELETE</code>), <b>Remove from Home</b>, and up to 4 dynamic/static <b>App Shortcuts</b> (e.g. “Take selfie”, “New tab”).</p>
+      <p>Important rule: <code>launcherApps.getShortcuts(...)</code> throws a <code>SecurityException</code> unless your app is currently the <b>active default Home launcher</b> (check <code>launcherApps.hasShortcutHostPermission()</code> first!).</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">fun loadShortcuts(launcherApps: LauncherApps, app: AppEntry): List&lt;ShortcutInfo&gt; {
+    if (!launcherApps.hasShortcutHostPermission()) return emptyList()
+    val query = LauncherApps.ShortcutQuery()
+        .setActivity(ComponentName(app.packageName, app.className))
+        .setQueryFlags(
+            LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+            LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
+            LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
+        )
+    return launcherApps.getShortcuts(query, app.userHandle).orEmpty().take(4)
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Always guard LauncherApps.getShortcuts() with hasShortcutHostPermission() because Android restricts shortcut access to the active default Home app.”</p>
+      <label class="got"><input type="checkbox" id="s8-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Drag-and-drop overlay architecture in Compose</h4>
+      <ol class="steps">
+        <li><b>Lift:</b> <code>pointerInput</code> detects long-press drag, fires haptic buzz, records start coordinates.</li>
+        <li><b>Overlay:</b> Render the dragged icon in a root-level <code>Box</code> translated by finger position, slightly scaled up (<code>1.12f</code>).</li>
+        <li><b>Hit-test:</b> Convert finger <code>(x, y)</code> into target <code>(col, row)</code> cell and highlight that slot on the grid.</li>
+        <li><b>Top zone:</b> Dragging into the top action strip reveals <b>Remove</b>, <b>App Info</b>, and <b>Uninstall</b> drop targets.</li>
+        <li><b>Commit:</b> On release, drop into an empty cell, merge onto an existing icon to form a <b>Folder</b>, or cancel back smoothly.</li>
+      </ol>
+      <p class="say"><b>Key takeaway:</b> “Render the dragged icon inside a top-level overlay Box so it glides freely across grid, dock, and top drop-zone boundaries.”</p>
+      <label class="got"><input type="checkbox" id="s8-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Designing folders that feel calm and fast</h4>
+      <p>Draw a folder tile as a crisp mini-grid preview (showing up to the first 4 app icons inside a soft rounded squircle). Tapping opens an elevated floating panel displaying the editable folder title and a compact 3-column grid inside. Keep folder creation effortless: dropping app A on top of app B creates a new folder holding <code>[B, A]</code>; removing the last remaining app unwraps the folder back into a plain shortcut.</p>
+      <p class="say"><b>Key takeaway:</b> “Show up to 4 mini-icons in a folder thumbnail, and automatically collapse single-item folders back into plain shortcuts.”</p>
+      <label class="got"><input type="checkbox" id="s8-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>The persistent Dock &amp; tactile haptics</h4>
+      <p>Model Dock slots with a dedicated container ID (e.g. <code>page = -1, row = 0, col = 0..dockCount-1</code>) so the same <code>GridRect</code> and drag logic works uniformly between Home pages and the Dock! Add subtle <code>LocalHapticFeedback.current.performHapticFeedback(...)</code> ticks when an icon lifts or snaps onto a drop target — physical feedback makes a launcher feel surprisingly solid.</p>
+      <p class="say"><b>Key takeaway:</b> “Represent the Dock using page = -1 so drag, drop, folder, and persistence code works identically across Home pages and the Dock.”</p>
+      <label class="got"><input type="checkbox" id="s8-c5"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s8-p1"><span>Create <code>model/HomeItem.kt</code> with <code>GridRect</code>, <code>sealed interface HomeItem</code> (<code>AppItem</code>, <code>FolderItem</code>), and a pure <code>findFirstFreeCell(items, page, cols, rows)</code> helper.</span></label></li>
+      <li><label><input type="checkbox" id="s8-p2"><span>Build <code>ui/QuickActionPopup.kt</code> showing <b>App Info</b>, <b>Uninstall</b>, <b>Remove</b>, and any available shortcuts returned by <code>loadShortcuts()</code>. Launch shortcuts using <code>launcherApps.startShortcut(shortcut, bounds, null)</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s8-p3"><span>Implement <code>detectDragGesturesAfterLongPress</code> inside a root overlay <code>Box</code> so users can drag an icon from one cell to another, see a soft rounded highlight box under the hovered slot, and drop it into its new coordinates.</span></label>
+        <details><summary>Show worked solution for pixel-to-cell hit testing</summary>
+          <div class="code" data-f="ui/GridHitTest.kt"><pre><code class="language-kotlin">fun pointerToCell(
+    pointerPx: Offset,
+    gridOriginPx: Offset,
+    gridSizePx: IntSize,
+    cols: Int,
+    rows: Int
+): Pair&lt;Int, Int&gt;? {
+    val relX = pointerPx.x - gridOriginPx.x
+    val relY = pointerPx.y - gridOriginPx.y
+    if (relX &lt; 0f || relY &lt; 0f || relX &gt; gridSizePx.width || relY &gt; gridSizePx.height) {
+        return null
+    }
+    val cellW = gridSizePx.width.toFloat() / cols
+    val cellH = gridSizePx.height.toFloat() / rows
+    val col = (relX / cellW).toInt().coerceIn(0, cols - 1)
+    val row = (relY / cellH).toInt().coerceIn(0, rows - 1)
+    return col to row
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s8-p4"><span>Add folder merge on drop: if the target cell holds an <code>AppItem</code>, prompt/convert into a <code>FolderItem</code> named <code>"Folder"</code> holding both apps. Build a compact modal card to open, rename, and tap apps inside the folder.</span></label></li>
+      <li><label><input type="checkbox" id="s8-p5"><span>Add a long-press <b>Add to Home</b> action inside the App Drawer so you can pin any installed app to the first empty cell on the current page.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Integer <code>(page, col, row, spanX, spanY)</code> coordinates plus pure <code>GridRect</code> overlap checks keep the layout bug-free.</li>
+      <li>Use <code>page = -1</code> for the persistent Dock so Home and Dock share drag/drop and persistence code.</li>
+      <li>Guard <code>LauncherApps.getShortcuts()</code> with <code>hasShortcutHostPermission()</code> to prevent <code>SecurityException</code>.</li>
+      <li>Host the dragged icon in a root-level overlay <code>Box</code>, highlighting target cells and merging overlapping apps into folders.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why does LauncherApps.getShortcuts() throw if you aren't the default launcher?</summary><p>Android treats a user's app shortcuts as privileged Home metadata and restricts access to whichever app holds <code>ROLE_HOME</code> (checked via <code>hasShortcutHostPermission()</code>).</p></details>
+      <details><summary>Why render the dragged icon in a root overlay instead of translating it inside the grid cell?</summary><p>Inside the grid cell, parent bounds, clip modifiers, and z-index order clip or trap the dragged icon underneath neighboring rows or the Dock.</p></details>
+      <details><summary>What happens mathematically when two 1×1 items overlap?</summary><p><code>a.col &lt; b.col + b.spanX &amp;&amp; a.col + a.spanX &gt; b.col</code> and the equivalent row check are both true.</p></details>
+      <details><summary>What UX rule keeps folders tidy when a user drags the second-to-last app out?</summary><p>Unwrap the folder automatically back into a single plain <code>AppItem</code> so the user never ends up with a 1-app folder.</p></details>
+      <details><summary>Which Intent action opens an app's system App Info page?</summary><p><code>Settings.ACTION_APPLICATION_DETAILS_SETTINGS</code> with data URI <code>Uri.parse("package:${app.packageName}")</code>.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s8-rev"> I've reviewed Section 8 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 8</summary><textarea data-note="sec-8" rows="4" placeholder="Notes on drag hit-testing, folder UX, or shortcut flags..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 9 ================= -->
+<section class="band sec" id="sec-9" data-minutes="85"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 9 · Phase 3: Core Engineering · 85 minutes</p>
+      <h2>Persisting Layout, Preferences &amp; Backup/Restore</h2>
+      <p class="goal-line">Ensure PulseLauncher never loses a user's carefully arranged home screen — combining Room SQLite for layout items, DataStore for preferences, graceful package reconciliation, and JSON backup/restore.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:30">Learn 30 min</span><span style="flex-grow:45">Practice 45 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>Room SQLite vs Preferences DataStore (use both for their strengths)</h4>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Tool</th><th>Store here</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b>Room (SQLite)</b></td><td>Home items, pages, coordinates, folders, widget IDs</td><td>Structured relational rows, atomic transactions, indexed queries, real schema migrations</td></tr>
+          <tr><td><b>Preferences DataStore</b></td><td>Grid cols/rows, icon size, scrim alpha, show labels, auto-keyboard</td><td>Async, type-safe key-value settings replacing legacy <code>SharedPreferences</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="say"><b>Key takeaway:</b> “Use Room for structured home-screen layout data and Preferences DataStore for flat user settings.”</p>
+      <label class="got"><input type="checkbox" id="s9-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Schema design &amp; safe Room migrations</h4>
+      <p>Nothing frustrates launcher users faster than an app update wiping their home layout! Never rely on <code>fallbackToDestructiveMigration()</code> in a real launcher. Export Room schemas to JSON, increment the database version, and write explicit <code>Migration</code> steps whenever you add columns (like <code>spanX</code> or <code>customLabel</code>).</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">@Entity(tableName = "home_items")
+data class HomeItemEntity(
+    @PrimaryKey val id: String,
+    val type: String,               // "APP" | "FOLDER" | "WIDGET"
+    val page: Int,                  // -1 = dock, 0..N = home pages
+    val col: Int,
+    val row: Int,
+    val spanX: Int = 1,
+    val spanY: Int = 1,
+    val packageName: String? = null,
+    val className: String? = null,
+    val folderId: String? = null,
+    val appWidgetId: Int? = null,
+    val label: String? = null
+)</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Never use destructive migrations in a launcher — version Room schemas carefully so updates always preserve every user's layout.”</p>
+      <label class="got"><input type="checkbox" id="s9-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Reconciling uninstalled or disabled apps gracefully</h4>
+      <p>When a user uninstalls an app, Android removes its package, but your Room table still has a row pointing to it! When combining Room rows with live <code>LauncherApps</code> data:</p>
+      <ul>
+        <li>For truly <b>uninstalled</b> packages: prune their orphan shortcut row (and unwrap any folder left with 1 app).</li>
+        <li>For <b>temporarily unavailable</b> apps (e.g., SD card unmounted or work profile paused): keep the slot greyed out so layout coordinates survive until the profile turns back on.</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “Cross-check persisted shortcuts against LauncherApps on load — prune deleted apps cleanly, but preserve paused work-profile slots.”</p>
+      <label class="got"><input type="checkbox" id="s9-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Zero-permission Backup &amp; Restore with Storage Access Framework</h4>
+      <p>Instead of asking for scary broad storage permissions, use Android's Storage Access Framework via Compose's <code>ActivityResultContracts.CreateDocument("application/json")</code> and <code>OpenDocument()</code>. Serialize a versioned snapshot (<code>{"version": 1, "settings": ..., "items": [...]}</code>) using <code>kotlinx.serialization</code> so users can back up, restore, or transfer setups cleanly.</p>
+      <p class="say"><b>Key takeaway:</b> “Use Storage Access Framework CreateDocument/OpenDocument contracts for versioned JSON layout backup and restore with zero storage permissions.”</p>
+      <label class="got"><input type="checkbox" id="s9-c4"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s9-p1"><span>Add Room (<code>room-runtime</code>, <code>room-ktx</code>, <code>ksp</code> + <code>room-compiler</code>), <code>datastore-preferences</code>, and <code>kotlinx-serialization-json</code> to <code>gradle/libs.versions.toml</code> and <code>app/build.gradle.kts</code>. Sync Gradle.</span></label></li>
+      <li><label><input type="checkbox" id="s9-p2"><span>Create <code>data/db/HomeDatabase.kt</code>, <code>HomeItemEntity</code>, and <code>HomeItemDao</code> returning <code>Flow&lt;List&lt;HomeItemEntity&gt;&gt;</code> with <code>upsert()</code>, <code>deleteById()</code>, and a <code>@Transaction</code> helper for replacing a layout atomically during import.</span></label></li>
+      <li><label><input type="checkbox" id="s9-p3"><span>Create <code>data/PrefsRepository.kt</code> using Preferences DataStore for <code>columns</code>, <code>rows</code>, <code>iconSizeDp</code>, <code>showLabels</code>, <code>scrimAlpha</code>, and <code>autoKeyboard</code>.</span></label>
+        <details><summary>Show worked solution for PrefsRepository.kt</summary>
+          <div class="code" data-f="data/PrefsRepository.kt"><pre><code class="language-kotlin">private val Context.launcherPrefs by preferencesDataStore(name = "launcher_prefs")
+
+class PrefsRepository(private val context: Context) {
+    private object Keys {
+        val COLS = intPreferencesKey("grid_cols")
+        val ROWS = intPreferencesKey("grid_rows")
+        val SHOW_LABELS = booleanPreferencesKey("show_labels")
+        val SCRIM_ALPHA = floatPreferencesKey("scrim_alpha")
+    }
+
+    val spec: Flow&lt;LauncherDesignSpec&gt; = context.launcherPrefs.data.map { p -&gt;
+        LauncherDesignSpec(
+            columns = p[Keys.COLS] ?: 4,
+            rows = p[Keys.ROWS] ?: 5,
+            showLabels = p[Keys.SHOW_LABELS] ?: true,
+            scrimAlpha = p[Keys.SCRIM_ALPHA] ?: 0.25f
+        )
+    }
+
+    suspend fun setColumns(cols: Int) {
+        context.launcherPrefs.edit { it[Keys.COLS] = cols.coerceIn(4, 6) }
+    }
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s9-p4"><span>Build a simple <code>SettingsScreen</code> (accessible via long-pressing empty wallpaper space) with sliders/toggles backed by <code>PrefsRepository</code> plus <b>Export Backup JSON</b> and <b>Restore Backup JSON</b> buttons using <code>CreateDocument</code> / <code>OpenDocument</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s9-p5"><span>Arrange 4 apps and a folder, then force-stop PulseLauncher from Terminal (<code>zsh</code>) to prove Room &amp; DataStore restore your exact layout immediately:</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">adb shell am force-stop com.example.pulselauncher
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME</code></pre></div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Room SQLite stores structured home layout rows (with real non-destructive migrations); DataStore stores user settings.</li>
+      <li>Keep Room flows reactive so UI reflects drag moves, settings changes, and backup imports automatically.</li>
+      <li>Reconcile persisted shortcuts against <code>LauncherApps</code> so deleted apps disappear while paused profiles stay intact.</li>
+      <li>Use Storage Access Framework (<code>CreateDocument</code> / <code>OpenDocument</code>) for permission-free JSON backup/restore.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why is fallbackToDestructiveMigration() dangerous in a launcher?</summary><p>A single schema bump would permanently erase every user's customized home pages, dock, and folders.</p></details>
+      <details><summary>Why shouldn't you dump all grid items as one giant string inside Preferences DataStore?</summary><p>Room handles relational updates, partial row writes, transactions, and indexed lookups cleanly without rewriting the entire file on every tiny icon move.</p></details>
+      <details><summary>What is the difference between a deleted app and a paused work-profile app during reconciliation?</summary><p>A deleted app's package is gone and its shortcut can be pruned; a paused profile app is temporarily suspended and its home slot should stay reserved.</p></details>
+      <details><summary>Why use Storage Access Framework for JSON backups?</summary><p>It lets users pick any folder (including Drive or Downloads) via the system file picker with zero broad storage permissions.</p></details>
+      <details><summary>Why include a "version" field inside your exported JSON backup?</summary><p>Future releases of your launcher can upgrade or migrate older backup formats cleanly instead of crashing on missing fields.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s9-rev"> I've reviewed Section 9 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 9</summary><textarea data-note="sec-9" rows="4" placeholder="Notes on Room schemas, backup JSON format, or settings..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 10 ================= -->
+<section class="band sec alt" id="sec-10" data-minutes="90"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 10 · Phase 4: System Integration, Polish &amp; Shipping · 90 minutes</p>
+      <h2>App Widgets, Notification Badges &amp; Icon Packs</h2>
+      <p class="goal-line">Integrate real Android App Widgets into your Compose home grid, show privacy-respecting notification dots via <code>NotificationListenerService</code>, and learn how third-party icon packs work.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:45">Practice 45 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>How AppWidgetHost &amp; AppWidgetManager work together</h4>
+      <p class="like"><b>Think of it like</b> renting picture frames on your living-room wall. You ask the system manager (<code>AppWidgetManager</code>) for a frame ID, confirm permission to hang that app's widget inside it, create the actual frame view via <code>AppWidgetHost</code>, and listen for live updates only while the room is occupied.</p>
+      <ol class="steps">
+        <li><code>val id = appWidgetHost.allocateAppWidgetId()</code></li>
+        <li>Try <code>appWidgetManager.bindAppWidgetIdIfAllowed(id, info.provider)</code></li>
+        <li>If <code>false</code>, launch <code>ACTION_APPWIDGET_BIND</code> for user consent</li>
+        <li>If <code>info.configure != null</code>, launch its config Activity</li>
+        <li>Create <code>AppWidgetHostView</code> and store <code>id</code> in Room</li>
+        <li>Call <code>deleteAppWidgetId(id)</code> when the user removes it</li>
+      </ol>
+      <p class="say"><b>Key takeaway:</b> “Allocate widget IDs, bind with ACTION_APPWIDGET_BIND if needed, save the ID in Room, and always delete orphaned IDs when widgets are removed.”</p>
+      <label class="got"><input type="checkbox" id="s10-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Hosting a View-based widget inside Compose (`AndroidView`)</h4>
+      <p>Android App Widgets are classic <code>RemoteViews</code> rendered into an <code>AppWidgetHostView</code>. Bridge them cleanly into Compose using <code>AndroidView</code>, calling <code>updateAppWidgetSize()</code> whenever cell bounds change so the widget renders the right layout for its span (e.g., 4×2 vs 2×1).</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">@Composable
+fun LauncherWidgetCell(
+    appWidgetHost: AppWidgetHost,
+    appWidgetId: Int,
+    info: AppWidgetProviderInfo,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    AndroidView(
+        modifier = modifier,
+        factory = {
+            appWidgetHost.createView(context, appWidgetId, info).apply {
+                setAppWidget(appWidgetId, info)
+            }
+        }
+    )
+}</code></pre></div>
+      <p><b>Crucial battery rule:</b> call <code>appWidgetHost.startListening()</code> in <code>MainActivity.onStart()</code> and <code>appWidgetHost.stopListening()</code> in <code>onStop()</code> so widgets never wake your launcher while another app is in front.</p>
+      <p class="say"><b>Key takeaway:</b> “Wrap AppWidgetHostView in AndroidView and pair startListening() in onStart() with stopListening() in onStop() to protect battery life.”</p>
+      <label class="got"><input type="checkbox" id="s10-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Privacy-first notification dots via NotificationListenerService</h4>
+      <p>To show subtle dots or unread counts on icons, declare a <code>NotificationListenerService</code> (the user explicitly grants access in Android Settings). For strong user privacy, <b>read only the package name and count</b> — never inspect, log, or store notification titles, message bodies, or sender names.</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">class BadgeNotificationListener : NotificationListenerService() {
+    override fun onListenerConnected() { publishCounts() }
+    override fun onNotificationPosted(sbn: StatusBarNotification) { publishCounts() }
+    override fun onNotificationRemoved(sbn: StatusBarNotification) { publishCounts() }
+
+    private fun publishCounts() {
+        val counts = activeNotifications
+            .filter { it.isClearable &amp;&amp; !it.isOngoing }
+            .groupingBy { it.packageName }
+            .eachCount()
+        BadgeBus.update(counts)   // Shared StateFlow&lt;Map&lt;String, Int&gt;&gt;
+    }
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Expose only package names and clearable notification counts from NotificationListenerService, keeping user notification content strictly untouched.”</p>
+      <label class="got"><input type="checkbox" id="s10-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>How third-party icon packs work</h4>
+      <p>Android icon packs are ordinary APKs advertising intent actions like <code>org.adw.launcher.THEMES</code> or <code>com.novalauncher.THEME</code>. Inside the pack's XML assets sits <code>appfilter.xml</code>, a simple lookup table mapping Android <code>ComponentName</code> strings to drawable resource names inside that APK:</p>
+      <div class="code" data-f="appfilter.xml"><pre><code class="language-xml">&lt;item component="ComponentInfo{com.android.camera/com.android.camera.Camera}"
+      drawable="camera_minimal" /&gt;</code></pre></div>
+      <p>Your <code>IconCache</code> loads the pack's <code>Resources</code> via <code>packageManager.getResourcesForApplication(packPkg)</code>, looks up the matching drawable ID, and falls back to the app's native icon if absent.</p>
+      <p class="say"><b>Key takeaway:</b> “Icon packs are just APKs discovered by theme intent filters that ship an appfilter.xml mapping component names to drawable resources.”</p>
+      <label class="got"><input type="checkbox" id="s10-c4"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s10-p1"><span>Create a singleton/holder for <code>AppWidgetHost(context, HOST_ID = 1024)</code> and wire <code>startListening()</code> in <code>MainActivity.onStart()</code> and <code>stopListening()</code> in <code>onStop()</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s10-p2"><span>Build a simple widget picker listing <code>appWidgetManager.installedProviders</code> (group by label + preview icon). When the user picks one (e.g. Digital Clock), run the allocate → bind → save-to-Room flow and render it inside <code>LauncherWidgetCell</code>.</span></label>
+        <details><summary>Show worked solution for ACTION_APPWIDGET_BIND launcher</summary>
+          <div class="code" data-f="ui/WidgetBinder.kt"><pre><code class="language-kotlin">val bindLauncher = rememberLauncherForActivityResult(
+    ActivityResultContracts.StartActivityForResult()
+) { result -&gt;
+    val id = pendingWidgetId ?: return@rememberLauncherForActivityResult
+    if (result.resultCode == Activity.RESULT_OK) {
+        viewModel.addWidgetToHome(id, pendingInfo!!)
+    } else {
+        appWidgetHost.deleteAppWidgetId(id)
+    }
+    pendingWidgetId = null
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s10-p3"><span>Register <code>BadgeNotificationListener</code> in <code>AndroidManifest.xml</code> with <code>BIND_NOTIFICATION_LISTENER_SERVICE</code> permission and intent-filter action <code>android.service.notification.NotificationListenerService</code>. Add a button in Settings opening <code>Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s10-p4"><span>Render a small 8dp dot in the top-right corner of <code>AppTile</code> whenever <code>badgeCounts[app.packageName] &gt; 0</code>. Test by triggering a notification on your emulator (or checking an existing app notification) and clearing it.</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Hosting widgets uses <code>allocateAppWidgetId()</code> → <code>bindAppWidgetIdIfAllowed()</code> / <code>ACTION_APPWIDGET_BIND</code> → Room → <code>AndroidView</code>.</li>
+      <li>Always pair <code>startListening()</code> in <code>onStart()</code> with <code>stopListening()</code> in <code>onStop()</code>, and delete removed widget IDs.</li>
+      <li>Read only package names and clearable counts in <code>NotificationListenerService</code> to protect user privacy.</li>
+      <li>Third-party icon packs map <code>ComponentInfo{...}</code> entries to drawable names in <code>appfilter.xml</code>.</li>
+    </ul>
+    <div class="check">
+      <details><summary>What happens if you forget to call deleteAppWidgetId(id) when a user removes a widget?</summary><p>Android continues tracking the orphaned widget allocation internally, leaking system resources and causing provider apps to keep updating a dead widget.</p></details>
+      <details><summary>Why must startListening() and stopListening() match onStart() and onStop()?</summary><p>To avoid receiving widget RemoteViews IPC updates while the launcher is covered by other apps or the screen is off.</p></details>
+      <details><summary>Why should you filter notifications with isClearable &amp;&amp; !isOngoing?</summary><p>Ongoing system notifications (like media players or VPN status) shouldn't make an app icon look like it has unread alerts.</p></details>
+      <details><summary>Can an app silently enable its own NotificationListenerService?</summary><p>No. Android requires explicit user consent in Settings → Notification access.</p></details>
+      <details><summary>What XML file inside an icon pack APK maps installed apps to custom icons?</summary><p><code>appfilter.xml</code>.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s10-rev"> I've reviewed Section 10 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 10</summary><textarea data-note="sec-10" rows="4" placeholder="Notes on widget sizing, HOST_ID, or badge styling..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 11 ================= -->
+<section class="band sec" id="sec-11" data-minutes="85"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 11 · Phase 4: System Integration, Polish &amp; Shipping · 85 minutes</p>
+      <h2>Performance, 120fps Fluidity &amp; Battery Efficiency</h2>
+      <p class="goal-line">Keep every swipe, drawer pull, and icon animation locked inside an 8.3ms (120Hz) or 16.6ms (60Hz) frame budget — and measure real numbers from macOS Terminal (<code>zsh</code>).</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:35">Learn 35 min</span><span style="flex-grow:40">Practice 40 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>The frame budget: why launchers feel janky faster than normal apps</h4>
+      <p>Users compare your launcher subconsciously against the OS itself. At <b>60Hz</b>, you have <b>16.6ms</b> per frame. On modern <b>120Hz</b> displays, you have just <b>8.3ms</b> to lay out, compose, draw, and hand off a frame to the GPU. Even a single 30ms bitmap decode during a drawer fling shows up as a visible stutter.</p>
+      <p class="say"><b>Key takeaway:</b> “Budget under 8.3ms per frame on 120Hz phones and always profile in release or R8-enabled builds, not slow debug mode.”</p>
+      <label class="got"><input type="checkbox" id="s11-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Compose stability &amp; eliminating wasted recompositions</h4>
+      <ul>
+        <li>Annotate pure UI state models (<code>AppEntry</code>, <code>LauncherDesignSpec</code>) with <code>@Immutable</code> and prefer Kotlin's immutable types (or <code>kotlinx.collections.immutable.ImmutableList</code>) so Compose skips unchanged tiles during scrolling.</li>
+        <li>Always pass both <code>key = { it.id }</code> and <code>contentType = { ... }</code> to <code>LazyVerticalGrid</code>.</li>
+        <li>Use <code>derivedStateOf</code> for threshold booleans (like “is the drawer scrolled past row 0?”) so reading scroll offset doesn't recompose the entire screen on every pixel!</li>
+      </ul>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">val isAtTop by remember {
+    derivedStateOf {
+        gridState.firstVisibleItemIndex == 0 &amp;&amp; gridState.firstVisibleItemScrollOffset == 0
+    }
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Use @Immutable state, stable lazy-grid keys, and derivedStateOf so a scroll pixel never triggers a full-screen recomposition.”</p>
+      <label class="got"><input type="checkbox" id="s11-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Memory &amp; bitmap discipline</h4>
+      <p>A launcher stays alive in RAM almost permanently. Holding 250 full-resolution 512×512 ARGB bitmaps consumes ~260 MB of RAM — guaranteeing Android's low-memory killer will reap your launcher and force slow cold restarts. Decoding strictly at your actual cell icon pixel size (e.g., 144×144 px on xxhdpi) cuts that down to ~20 MB — a <b>12× reduction</b>!</p>
+      <p class="say"><b>Key takeaway:</b> “Size your LruCache explicitly and decode every icon at its rendered pixel dimension so Android never kills your launcher for high RAM.”</p>
+      <label class="got"><input type="checkbox" id="s11-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Battery hygiene (zero wasted background work)</h4>
+      <ul>
+        <li>Never run background polling loops or timers checking installed apps — <code>LauncherApps.Callback</code> is push-based and free when idle.</li>
+        <li>Stop <code>AppWidgetHost</code> listening and wallpaper color listeners cleanly in <code>onStop()</code>.</li>
+        <li>Avoid perpetual animations (like infinite shimmering borders or live blurred redraws) on a static Home screen.</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “An idle home screen should do literally zero CPU work, zero allocations, and zero polling.”</p>
+      <label class="got"><input type="checkbox" id="s11-c4"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Profiling from macOS with <code>adb shell dumpsys gfxinfo</code></h4>
+      <p>You don't need guesswork to verify smoothness. Reset graphics stats, swipe your drawer vigorously for 10 seconds, then dump frame percentiles directly in Terminal (<code>zsh</code>):</p>
+      <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">adb shell dumpsys gfxinfo com.example.pulselauncher reset
+# Now swipe pages and fling the app drawer on your phone/emulator for ~10s
+adb shell dumpsys gfxinfo com.example.pulselauncher framestats | head -n 40
+# Look for "Janky frames", "50th percentile", "90th percentile", "95th percentile"</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Measure before and after every optimization with dumpsys gfxinfo and Android Studio's Layout Inspector recomposition counts.”</p>
+      <label class="got"><input type="checkbox" id="s11-c5"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s11-p1"><span>Run a baseline <code>adb shell dumpsys gfxinfo com.example.pulselauncher</code> in Terminal after opening/closing the drawer 5 times. Write down your janky frame % and 90th percentile ms in Section 11 notes below.</span></label></li>
+      <li><label><input type="checkbox" id="s11-p2"><span>Open <b>Tools → Layout Inspector</b> in Android Studio with recomposition counts enabled. Type inside the search box and swipe the drawer — check whether unrelated dock or header tiles are recomposing needlessly.</span></label></li>
+      <li><label><input type="checkbox" id="s11-p3"><span>Annotate <code>AppEntry</code>, <code>LauncherDesignSpec</code>, and <code>HomeItem</code> with <code>@Immutable</code>, add <code>contentType</code> to your <code>LazyVerticalGrid</code>, and wrap scroll-top checks in <code>derivedStateOf</code>.</span></label></li>
+      <li><label><input type="checkbox" id="s11-p4"><span>Switch your <code>IconCache</code> sizing to exact <code>density * iconSizeDp</code> pixels (rounding up once), and implement <code>ComponentCallbacks2.onTrimMemory()</code> to evict unused cache entries under system memory pressure.</span></label>
+        <details><summary>Show worked solution for memory trimming</summary>
+          <div class="code" data-f="MainActivity.kt"><pre><code class="language-kotlin">override fun onTrimMemory(level: Int) {
+    super.onTrimMemory(level)
+    if (level &gt;= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+        iconCache.trimToHalf()
+    }
+}</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s11-p5"><span>Re-run <code>adb shell dumpsys gfxinfo</code> and compare your numbers!</span></label></li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Frame budgets are 16.6ms (60Hz) and 8.3ms (120Hz) — measure with <code>dumpsys gfxinfo</code> on non-debug builds.</li>
+      <li>Use <code>@Immutable</code>, stable <code>key</code>/<code>contentType</code>, and <code>derivedStateOf</code> to cut unnecessary recompositions.</li>
+      <li>Decode icons at exact display pixels and trim caches in <code>onTrimMemory()</code> so Android keeps your launcher warm in RAM.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why shouldn't you trust jank numbers measured on an unminified Debug build?</summary><p>Debug builds include live tooling, disabled R8 optimizations, and slower Compose checks, adding substantial overhead absent from release APKs.</p></details>
+      <details><summary>When does derivedStateOf save work in Compose?</summary><p>When an input changes very frequently (like scroll pixels) while the UI output derived from it changes rarely (like a boolean <code>isAtTop</code>).</p></details>
+      <details><summary>Roughly how much memory does a single 512×512 ARGB_8888 bitmap take?</summary><p>512 × 512 × 4 bytes ≈ 1 MB — multiply by 200+ apps and you quickly hit 200 MB+ just for icons.</p></details>
+      <details><summary>How can you check whether unrelated tiles recompose while typing in search?</summary><p>Use Android Studio's Layout Inspector with recomposition highlights/counts turned on.</p></details>
+      <details><summary>What background work should an idle Home screen perform?</summary><p>None — rely on push-based OS callbacks and pause widget/color listeners in <code>onStop()</code>.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s11-rev"> I've reviewed Section 11 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 11</summary><textarea data-note="sec-11" rows="4" placeholder="Log your before/after dumpsys gfxinfo numbers here..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= SECTION 12 ================= -->
+<section class="band sec" id="sec-12" data-minutes="85"><div class="wrap">
+  <div class="dh">
+    <div>
+      <p class="when">Section 12 · Phase 4: System Integration, Polish &amp; Shipping · 85 minutes</p>
+      <h2>Testing, Accessibility, Edge Cases &amp; Shipping Your Launcher</h2>
+      <p class="goal-line">Bulletproof PulseLauncher with unit tests, TalkBack accessibility, foldable/work-profile awareness, OEM quirks knowledge, and a signed release APK/AAB built cleanly on macOS.</p>
+    </div>
+    <div>
+      <div class="bars"><span class="b-learn" style="flex-grow:30">Learn 30 min</span><span style="flex-grow:45">Practice 45 min</span><span class="b-rev" style="flex-grow:10">Review 10 min</span></div>
+      <p class="secprog"></p>
+    </div>
+  </div>
+
+  <h3>Learn</h3>
+  <div class="concepts">
+    <article class="concept">
+      <h4>Testing the pure brains of your launcher</h4>
+      <p>Because you wrote <code>GridRect</code> collision math, <code>findFirstFreeCell()</code>, and <code>rankApps()</code> as pure Kotlin functions with zero Android dependencies, they run in milliseconds on your Mac JVM via <code>./gradlew testDebugUnitTest</code> — no emulator needed!</p>
+      <div class="code" data-f="kotlin"><pre><code class="language-kotlin">class GridRectTest {
+    @Test
+    fun overlappingItemsAreDetected() {
+        val widget = GridRect(col = 0, row = 0, spanX = 2, spanY = 2)
+        val icon = GridRect(col = 1, row = 1, spanX = 1, spanY = 1)
+        assertTrue(widget.overlaps(icon))
+    }
+
+    @Test
+    fun adjacentItemsDoNotOverlap() {
+        val a = GridRect(col = 0, row = 0, spanX = 1, spanY = 1)
+        val b = GridRect(col = 1, row = 0, spanX = 1, spanY = 1)
+        assertFalse(a.overlaps(b))
+    }
+}</code></pre></div>
+      <p class="say"><b>Key takeaway:</b> “Keep grid math, search ranking, and backup migration logic as pure Kotlin so JUnit tests verify them in under a second.”</p>
+      <label class="got"><input type="checkbox" id="s12-c1"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Accessibility: TalkBack, custom actions &amp; 200% font scale</h4>
+      <p>Blind and low-vision users navigate launchers with TalkBack every day. Give every icon tile a crisp spoken label, expose long-press actions (App Info, Remove, Folder) via Compose <code>semantics { customActions = ... }</code> so TalkBack users don't have to guess hidden gestures, and test your UI at <b>200% font size</b> so labels truncate cleanly instead of clipping vertically.</p>
+      <p class="say"><b>Key takeaway:</b> “Pair meaningful contentDescriptions with Compose customActions semantics and verify layouts at 200% font scale.”</p>
+      <label class="got"><input type="checkbox" id="s12-c2"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Real-world edge cases: Foldables, Work Profiles, RTL &amp; OEM quirks</h4>
+      <ul>
+        <li><b>Work Profiles:</b> Always key shortcuts and icons by <code>componentName + userHandle</code> — the same app can exist twice (personal + work!).</li>
+        <li><b>Foldables &amp; Tablets:</b> Inspect <code>WindowSizeClass</code> to choose compact vs expanded grid densities without breaking saved positions.</li>
+        <li><b>RTL languages:</b> Use <code>start</code>/<code>end</code> (never <code>left</code>/<code>right</code>) so icons, drawers, and A–Z scrubbers mirror naturally in Arabic/Hebrew.</li>
+        <li><b>Third-party gesture quirks:</b> On some OEM skins (Xiaomi/Huawei/older Samsung builds), swipe-home gestures briefly flash or hesitate on non-stock launchers because Recents lives inside the OEM's QuickStep launcher. Document this cleanly for users and test on a real phone before releasing.</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “Design for dual Work Profile keys, start/end RTL layout, foldable window sizes, and know that OEM QuickStep gesture handling varies across brands.”</p>
+      <label class="got"><input type="checkbox" id="s12-c3"> Got it</label>
+    </article>
+
+    <article class="concept">
+      <h4>Release signing, R8 shrinking &amp; distribution paths</h4>
+      <p>Enable <code>isMinifyEnabled = true</code> and <code>isShrinkResources = true</code> for release builds to trim APK size and optimize Compose. Remember to add ProGuard/R8 keep rules for <code>@Serializable</code> backup models if needed. Choose how you ship:</p>
+      <ul>
+        <li><b>GitHub Releases / Direct APK:</b> Great for personal builds and open-source launchers — zero store review friction.</li>
+        <li><b>F-Droid:</b> Popular for privacy-focused open-source Android launchers (no Google Play services).</li>
+        <li><b>Google Play:</b> Broadest reach — requires submitting the <code>QUERY_ALL_PACKAGES</code> declaration (and AccessibilityService video disclosure if you added swipe-down shade).</li>
+      </ul>
+      <p class="say"><b>Key takeaway:</b> “Ship signed R8-minified builds via GitHub Releases, F-Droid, or Google Play (with a clear QUERY_ALL_PACKAGES declaration).”</p>
+      <label class="got"><input type="checkbox" id="s12-c4"> Got it</label>
+    </article>
+  </div>
+
+  <div class="practice">
+    <h3>Practise in PulseLauncher</h3>
+    <ol class="todo">
+      <li><label><input type="checkbox" id="s12-p1"><span>Write unit tests in <code>app/src/test/.../</code> covering <code>GridRect.overlaps()</code>, <code>findFirstFreeCell()</code>, and <code>rankApps()</code>. Run them from Terminal (<code>zsh</code>):</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">cd ~/dev/PulseLauncher
+./gradlew testDebugUnitTest</code></pre></div>
+      </li>
+      <li><label><input type="checkbox" id="s12-p2"><span>Add <code>customActions</code> semantics to your home screen <code>AppTile</code> (e.g., “Remove from Home”, “App info”), then test on the emulator with <b>Display size &amp; text → Font size max (200%)</b> and check with Accessibility Scanner or TalkBack.</span></label></li>
+      <li><label><input type="checkbox" id="s12-p3"><span>Generate a release upload keystore on macOS (<b>never commit <code>.jks</code> files or passwords to Git!</b>) and enable <code>isMinifyEnabled = true</code> for the <code>release</code> buildType.</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">mkdir -p ~/dev/secrets
+keytool -genkeypair -v -keystore ~/dev/secrets/pulse-release.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias pulse
+chmod 600 ~/dev/secrets/pulse-release.jks
+# Or use Android Studio: Build -&gt; Generate Signed App Bundle / APK</code></pre></div>
+        <details><summary>macOS tip if keytool isn't on your PATH</summary>
+          <p>Android Studio ships its own bundled Java runtime including <code>keytool</code>. Run:</p>
+          <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">"/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" \
+  -genkeypair -v -keystore ~/dev/secrets/pulse-release.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias pulse</code></pre></div>
+        </details>
+      </li>
+      <li><label><input type="checkbox" id="s12-p4"><span>Build and install a release APK on your emulator or phone, verify it passes a full restart test, and verify your backup export/import JSON round-trips cleanly.</span></label>
+        <div class="code" data-f="Terminal (zsh)"><pre><code class="language-bash">./gradlew assembleRelease</code></pre></div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="review-box">
+    <h3>Review &amp; check yourself</h3>
+    <ul class="recap">
+      <li>Unit-test pure grid math and search ranking on the JVM with <code>./gradlew testDebugUnitTest</code>.</li>
+      <li>Support TalkBack via <code>customActions</code>, test 200% font scaling, and use <code>start</code>/<code>end</code> for RTL safety.</li>
+      <li>Store signing keystores outside Git, enable R8 shrinking, and prepare accurate declarations if publishing to Google Play.</li>
+    </ul>
+    <div class="check">
+      <details><summary>Why should you add Compose customActions semantics to launcher icons?</summary><p>They expose long-press/drag operations like “Remove from Home” and “App info” directly in TalkBack's action menu without requiring tricky touch gestures.</p></details>
+      <details><summary>Why can't packageName alone uniquely identify an installed app?</summary><p>A user with a Work Profile can have two completely separate instances of the same package (e.g. Chrome Personal and Chrome Work), distinguished only by <code>UserHandle</code>.</p></details>
+      <details><summary>Why should signing keystores live outside your Git repository?</summary><p>Anyone with the keystore and password can sign malicious updates impersonating your app — add <code>*.jks</code> and <code>keystore.properties</code> to <code>.gitignore</code>.</p></details>
+      <details><summary>Which Google Play policy form must a launcher complete?</summary><p>The <code>QUERY_ALL_PACKAGES</code> permissions declaration explaining that discovering all launchable apps is core launcher functionality (plus Accessibility disclosure if using swipe-down shade).</p></details>
+      <details><summary>Why test RTL with start/end instead of left/right?</summary><p>Android automatically mirrors <code>start</code>/<code>end</code> padding, alignment, and drawers for right-to-left languages.</p></details>
+    </div>
+    <label class="got rev-done"><input type="checkbox" id="s12-rev"> I've reviewed Section 12 and can explain its key ideas</label>
+    <details class="notes-box"><summary>My notes for Section 12</summary><textarea data-note="sec-12" rows="4" placeholder="Checklist for your first PulseLauncher release..."></textarea></details>
+  </div>
+</div></section>
+
+<!-- ================= STRETCH CHALLENGES ================= -->
+<section class="band" id="challenges"><div class="wrap">
+  <h2>Three real-world launcher challenges</h2>
+  <p class="goal-line">Optional mastery prompts once all twelve sections feel comfortable. Design your answer first, then open the reference solution.</p>
+
+  <div class="ex">
+    <h3>1. Keep a 250-app drawer locked at 120fps on a mid-range phone</h3>
+    <p>Users report stuttering the first time they pull up the app drawer after booting, plus dropped frames when typing rapidly in search. What are the three likeliest bottlenecks and how do you fix each?</p>
+    <details><summary>Show worked answer</summary>
+      <ol>
+        <li><b>On-demand icon decoding during scroll:</b> Decoding large 512px drawables on the main thread stalls frames. Pre-warm the first screenful of icons on <code>Dispatchers.IO</code> during startup, decode strictly at rendered pixel dimensions (<code>iconPx</code>), and store them in an explicit <code>LruCache</code>.</li>
+        <li><b>Unstable Compose grid items &amp; missing keys:</b> Add <code>@Immutable</code> to <code>AppEntry</code>, pass <code>key = { it.id }</code> and <code>contentType = { "app" }</code> to <code>LazyVerticalGrid</code> so scrolling reuses slots instead of tearing them down.</li>
+        <li><b>Synchronous sorting/filtering on every keystroke:</b> Move <code>rankApps()</code> onto <code>Dispatchers.Default</code> using <code>flowOn(Dispatchers.Default)</code> and <code>distinctUntilChanged()</code> so fast typing never blocks UI rendering.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="ex">
+    <h3>2. Support Android Work Profiles without duplicating or breaking icons</h3>
+    <p>A user installs Slack in both their Personal profile and their Work profile. Right now your database primary key is <code>packageName</code>, so one overwrites the other, and tapping Work Slack opens Personal Slack.</p>
+    <details><summary>Show worked answer</summary>
+      <ul>
+        <li>Store <b>both</b> <code>componentName</code> and the profile serial number (<code>userManager.getSerialNumberForUser(userHandle)</code> — <b>never</b> <code>hashCode()</code>, which can change across reboots!).</li>
+        <li>Make the Room key <code>"$componentName@$userSerial"</code> and resolve the matching <code>UserHandle</code> via <code>userManager.getUserForSerialNumber(serial)</code> when launching or loading icons.</li>
+        <li>Render icons with <code>launcherApps.getBadgedIcon(...)</code> so the briefcase badge appears naturally, and keep paused work-profile items dimmed rather than deleting them during reconciliation.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="ex">
+    <h3>3. Preserve user layouts cleanly across foldable outer and inner screens</h3>
+    <p>When a user unfolds their phone, the screen switches from a narrow 4×5 outer display to a wide 8×5 inner canvas. How do you avoid squashing icons or losing positions when they fold it back?</p>
+    <details><summary>Show worked answer</summary>
+      <p>Two proven architectures work well:</p>
+      <ul>
+        <li><b>Side-by-side dual pages (Pixel Fold style):</b> Keep one canonical 4×5 layout in Room, and simply display pages <code>(0, 1)</code> side-by-side on the unfolded canvas (and <code>(2, 3)</code> next). Zero migration needed and every slot stays identical!</li>
+        <li><b>Profile-keyed layouts:</b> Add a <code>layoutProfile</code> column (<code>"compact"</code> vs <code>"expanded"</code>) to <code>home_items</code> so users can curate an independent grid on the wide inner display while keeping their outer screen untouched.</li>
+      </ul>
+    </details>
+  </div>
+</div></section>
+
+<!-- ================= FLASHCARDS ================= -->
+<section class="band cardsband" id="flashcards"><div class="wrap">
+  <h2>Flashcards: 42 quick checks to answer out loud</h2>
+  <p class="goal-line">Say your answer first, then reveal it. Filter by topic or focus only on cards you haven't marked known yet. Saved directly to <code>progress.json</code>.</p>
+
+  <div class="f-controls">
+    <label for="f-topic" class="sr-only">Filter flashcards by topic</label>
+    <select id="f-topic">
+      <option value="all">All topics (42)</option>
+    </select>
+  </div>
+
+  <div id="quiz" tabindex="0" aria-label="Flashcard deck. Use left and right arrow keys to move, Enter to flip.">
+  <ol id="cards">
+    <li data-id="f1" data-t="Setup &amp; Compose"><p class="qt">Setup &amp; Compose</p><p class="q">Do you need root privileges to replace the default Android launcher?</p><div class="a"><p>No. Any ordinary APK can declare a Home Activity and be picked as the default Home app via Android Settings or <code>RoleManager</code>.</p></div></li>
+    <li data-id="f2" data-t="Setup &amp; Compose"><p class="qt">Setup &amp; Compose</p><p class="q">Where should you store your Android project on macOS to avoid sync locks?</p><div class="a"><p>A local folder outside iCloud Drive, such as <code>~/dev/PulseLauncher</code>.</p></div></li>
+    <li data-id="f3" data-t="Setup &amp; Compose"><p class="qt">Setup &amp; Compose</p><p class="q">How is the Android emulator accelerated on macOS, and which image ABI fits Apple Silicon?</p><div class="a"><p>Apple's built-in <code>Hypervisor.framework</code> accelerates it automatically; use <code>arm64-v8a</code> on Apple Silicon (or <code>x86_64</code> on Intel).</p></div></li>
+    <li data-id="f4" data-t="Setup &amp; Compose"><p class="qt">Setup &amp; Compose</p><p class="q">Why should clickable() come before padding() in a Compose Modifier chain?</p><div class="a"><p>Modifiers apply outside-in; putting <code>clickable</code> before <code>padding</code> makes the entire padded cell responsive to taps and ripples.</p></div></li>
+    <li data-id="f5" data-t="Setup &amp; Compose"><p class="qt">Setup &amp; Compose</p><p class="q">Why use sealed interface for HomeSlot items?</p><div class="a"><p>It guarantees exhaustive <code>when</code> checks at compile time across Shortcuts, Folders, and Widgets.</p></div></li>
+    <li data-id="f6" data-t="Setup &amp; Compose"><p class="qt">Setup &amp; Compose</p><p class="q">Why use collectAsStateWithLifecycle() instead of collectAsState()?</p><div class="a"><p>It pauses upstream Flow collection automatically while the launcher is backgrounded.</p></div></li>
+
+    <li data-id="f7" data-t="Manifest &amp; Lifecycle"><p class="qt">Manifest &amp; Lifecycle</p><p class="q">Which three intent-filter entries make an Activity a valid Home screen?</p><div class="a"><p><code>ACTION_MAIN</code>, <code>CATEGORY_HOME</code>, and <code>CATEGORY_DEFAULT</code>.</p></div></li>
+    <li data-id="f8" data-t="Manifest &amp; Lifecycle"><p class="qt">Manifest &amp; Lifecycle</p><p class="q">What breaks if you include CATEGORY_HOME but forget CATEGORY_DEFAULT?</p><div class="a"><p>Android's Home resolver ignores your Activity and never shows it in the Default Home picker.</p></div></li>
+    <li data-id="f9" data-t="Manifest &amp; Lifecycle"><p class="qt">Manifest &amp; Lifecycle</p><p class="q">What does launchMode="singleTask" prevent in a launcher?</p><div class="a"><p>It ensures exactly one Home instance exists, routing repeated Home presses to <code>onNewIntent()</code> instead of stacking duplicate Activities.</p></div></li>
+    <li data-id="f10" data-t="Manifest &amp; Lifecycle"><p class="qt">Manifest &amp; Lifecycle</p><p class="q">What does excludeFromRecents="true" do?</p><div class="a"><p>It keeps the launcher itself from appearing as a card inside the Recents / Overview switcher.</p></div></li>
+    <li data-id="f11" data-t="Manifest &amp; Lifecycle"><p class="qt">Manifest &amp; Lifecycle</p><p class="q">Why handle Back with BackHandler at the root Home screen?</p><div class="a"><p>To close open drawers/folders or consume the press silently so the launcher never finishes itself.</p></div></li>
+    <li data-id="f12" data-t="Manifest &amp; Lifecycle"><p class="qt">Manifest &amp; Lifecycle</p><p class="q">How do you request Default Home cleanly on Android 10+ (API 29+)?</p><div class="a"><p>Use <code>RoleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)</code>, falling back to <code>Settings.ACTION_HOME_SETTINGS</code> on older APIs.</p></div></li>
+    <li data-id="f13" data-t="Manifest &amp; Lifecycle"><p class="qt">Manifest &amp; Lifecycle</p><p class="q">Which XML attribute draws the user's real wallpaper behind your Activity?</p><div class="a"><p><code>android:windowShowWallpaper="true"</code> paired with a transparent <code>windowBackground</code> and transparent Compose root.</p></div></li>
+
+    <li data-id="f14" data-t="UX &amp; Visual Design"><p class="qt">UX &amp; Visual Design</p><p class="q">What belongs in the bottom 40% (easy Thumb Zone) of a launcher?</p><div class="a"><p>The Dock, search bar, drawer drag affordance, and most frequently tapped apps.</p></div></li>
+    <li data-id="f15" data-t="UX &amp; Visual Design"><p class="qt">UX &amp; Visual Design</p><p class="q">What is Android's minimum recommended touch target size?</p><div class="a"><p>48×48 dp (even if the icon graphic itself is slightly smaller).</p></div></li>
+    <li data-id="f16" data-t="UX &amp; Visual Design"><p class="qt">UX &amp; Visual Design</p><p class="q">Why avoid hard-coding 24.dp top padding for the status bar?</p><div class="a"><p>Cutouts, notches, and nav modes vary across devices; use <code>WindowInsets.systemBars</code> or <code>safeDrawing</code> instead.</p></div></li>
+    <li data-id="f17" data-t="UX &amp; Visual Design"><p class="qt">UX &amp; Visual Design</p><p class="q">What does WallpaperColors.HINT_SUPPORTS_DARK_TEXT tell you?</p><div class="a"><p>The current wallpaper is bright enough that dark text and dark status-bar icons are easier to read.</p></div></li>
+    <li data-id="f18" data-t="UX &amp; Visual Design"><p class="qt">UX &amp; Visual Design</p><p class="q">What are the canvas, viewport, and safe-zone sizes of an Adaptive Icon?</p><div class="a"><p>108dp full canvas, 72dp visible masked viewport, and 66dp inner safe zone.</p></div></li>
+    <li data-id="f19" data-t="UX &amp; Visual Design"><p class="qt">UX &amp; Visual Design</p><p class="q">Which API version introduced Material You dynamicColorScheme?</p><div class="a"><p>Android 12 (API 31) — always supply a static fallback palette for API 26–30.</p></div></li>
+    <li data-id="f20" data-t="UX &amp; Visual Design"><p class="qt">UX &amp; Visual Design</p><p class="q">Why must app labels be sized in sp instead of dp?</p><div class="a"><p>So they scale with the user's system accessibility font-size preference.</p></div></li>
+
+    <li data-id="f21" data-t="Apps &amp; Drawer"><p class="qt">Apps &amp; Drawer</p><p class="q">Why prefer LauncherApps over PackageManager for discovering apps?</p><div class="a"><p><code>LauncherApps</code> supports Work Profiles (<code>UserHandle</code>), badged icons, live callbacks, and app shortcuts out of the box.</p></div></li>
+    <li data-id="f22" data-t="Apps &amp; Drawer"><p class="qt">Apps &amp; Drawer</p><p class="q">What happens on Android 11+ if you omit QUERY_ALL_PACKAGES?</p><div class="a"><p>Package visibility filtering hides most third-party apps from your launcher.</p></div></li>
+    <li data-id="f23" data-t="Apps &amp; Drawer"><p class="qt">Apps &amp; Drawer</p><p class="q">Why wrap LauncherApps.Callback in callbackFlow with awaitClose?</p><div class="a"><p>It emits live install/uninstall updates as a Flow and unregisters the callback cleanly when collection stops.</p></div></li>
+    <li data-id="f24" data-t="Apps &amp; Drawer"><p class="qt">Apps &amp; Drawer</p><p class="q">Why launch icons with launcherApps.startMainActivity()?</p><div class="a"><p>It supports cross-profile Work apps and lets you attach <code>ActivityOptions.makeClipRevealAnimation</code>.</p></div></li>
+    <li data-id="f25" data-t="Apps &amp; Drawer"><p class="qt">Apps &amp; Drawer</p><p class="q">What ranking order makes instant app search feel smart?</p><div class="a"><p>Exact prefix first, word-start prefix second, substring/fuzzy matches third.</p></div></li>
+    <li data-id="f26" data-t="Apps &amp; Drawer"><p class="qt">Apps &amp; Drawer</p><p class="q">What two signals decide whether a vertical drawer drag snaps open or closed?</p><div class="a"><p>Both drag distance (relative to 50%) and fling velocity so quick flicks feel effortless.</p></div></li>
+    <li data-id="f27" data-t="Apps &amp; Drawer"><p class="qt">Apps &amp; Drawer</p><p class="q">How do you create smooth wallpaper parallax across Home pages?</p><div class="a"><p>Pass <code>HorizontalPager</code>'s continuous scroll fraction (0f..1f) into <code>WallpaperManager.setWallpaperOffsets()</code>.</p></div></li>
+
+    <li data-id="f28" data-t="Grid &amp; Persistence"><p class="qt">Grid &amp; Persistence</p><p class="q">How do you unify Dock and Home page drag-and-drop logic?</p><div class="a"><p>Give the Dock a sentinel page value such as <code>page = -1</code> so both share identical coordinate and collision math.</p></div></li>
+    <li data-id="f29" data-t="Grid &amp; Persistence"><p class="qt">Grid &amp; Persistence</p><p class="q">What guard prevents a SecurityException when calling getShortcuts()?</p><div class="a"><p><code>if (!launcherApps.hasShortcutHostPermission()) return emptyList()</code>.</p></div></li>
+    <li data-id="f30" data-t="Grid &amp; Persistence"><p class="qt">Grid &amp; Persistence</p><p class="q">Why draw the dragged icon inside a top-level overlay Box?</p><div class="a"><p>So it never clips inside a single grid cell or hides behind the Dock or sibling rows while moving.</p></div></li>
+    <li data-id="f31" data-t="Grid &amp; Persistence"><p class="qt">Grid &amp; Persistence</p><p class="q">What should happen when a folder drops down to a single app?</p><div class="a"><p>Automatically unwrap it back into a plain app shortcut so users never tap a pointless 1-item folder.</p></div></li>
+    <li data-id="f32" data-t="Grid &amp; Persistence"><p class="qt">Grid &amp; Persistence</p><p class="q">What goes in Room SQLite vs Preferences DataStore?</p><div class="a"><p>Room holds structured layout rows (items, coords, folders, widget IDs); DataStore holds flat preferences (columns, scrim, labels).</p></div></li>
+    <li data-id="f33" data-t="Grid &amp; Persistence"><p class="qt">Grid &amp; Persistence</p><p class="q">Why is fallbackToDestructiveMigration() unacceptable in a shipped launcher?</p><div class="a"><p>It wipes every user's customized home pages, folders, and dock after a schema update.</p></div></li>
+    <li data-id="f34" data-t="Grid &amp; Persistence"><p class="qt">Grid &amp; Persistence</p><p class="q">How do you offer JSON layout backup/restore without broad storage permissions?</p><div class="a"><p>Use Storage Access Framework contracts: <code>CreateDocument</code> and <code>OpenDocument</code>.</p></div></li>
+
+    <li data-id="f35" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">When should you call appWidgetHost.startListening() and stopListening()?</p><div class="a"><p>Call <code>startListening()</code> in <code>onStart()</code> and <code>stopListening()</code> in <code>onStop()</code> so widgets don't wake the launcher in the background.</p></div></li>
+    <li data-id="f36" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">Why must you call deleteAppWidgetId(id) when a user removes a widget?</p><div class="a"><p>Otherwise Android leaks that allocation and the widget provider keeps pushing updates to a dead ID.</p></div></li>
+    <li data-id="f37" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">How do you keep a NotificationListenerService privacy-first?</p><div class="a"><p>Read only package names and clearable/non-ongoing counts — never inspect or store notification text or sender names.</p></div></li>
+    <li data-id="f38" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">What is the per-frame budget on a 120Hz Android display?</p><div class="a"><p>8.3 milliseconds per frame (16.6ms on 60Hz).</p></div></li>
+    <li data-id="f39" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">What Terminal command measures real frame jank percentiles?</p><div class="a"><p><code>adb shell dumpsys gfxinfo com.example.pulselauncher framestats | head -n 40</code>.</p></div></li>
+    <li data-id="f40" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">How should you uniquely key Work Profile apps in Room?</p><div class="a"><p>Combine <code>componentName</code> with <code>UserManager.getSerialNumberForUser(userHandle)</code> (never <code>hashCode()</code>).</p></div></li>
+    <li data-id="f41" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">How do TalkBack users access long-press icon options easily?</p><div class="a"><p>Via Compose <code>semantics { customActions = ... }</code> exposing actions like Remove and App Info.</p></div></li>
+    <li data-id="f42" data-t="Widgets, Perf &amp; Ship"><p class="qt">Widgets, Perf &amp; Ship</p><p class="q">Where should your release .jks signing keystore live?</p><div class="a"><p>Outside your Git repository (and excluded in <code>.gitignore</code>), backed up securely.</p></div></li>
+  </ol>
+  </div>
+
+  <div class="qbar">
+    <button type="button" id="f-prev">Previous</button>
+    <button type="button" id="f-show" class="pri">Show answer</button>
+    <button type="button" id="f-next">Next</button>
+    <button type="button" id="f-known" aria-pressed="false">I knew this</button>
+    <button type="button" id="f-unk" aria-pressed="false">Only ones I don't know yet</button>
+    <button type="button" id="f-shuf">Shuffle</button>
+  </div>
+  <p id="f-meta" aria-live="polite"></p>
+  <div class="meter" aria-hidden="true"><i id="f-bar"></i></div>
+</div></section>
+
+<!-- ================= GLOSSARY ================= -->
+<section class="band alt" id="glossary"><div class="wrap">
+  <h2>Launcher jargon, in one sentence each</h2>
+  <dl>
+    <div><dt>ADB</dt><dd>Android Debug Bridge — the macOS Terminal (<code>zsh</code>) CLI tool inside <code>$HOME/Library/Android/sdk/platform-tools</code> used to install apps, read Logcat, set Home roles, and profile frames.</dd></div>
+    <div><dt>Adaptive Icon</dt><dd>A two-layer Android icon (108dp canvas, 72dp viewport, 66dp safe zone) that launchers mask into circles, squircles, or teardrops.</dd></div>
+    <div><dt>AndroidView</dt><dd>A Compose composable that embeds a classic Android View such as <code>AppWidgetHostView</code>.</dd></div>
+    <div><dt>appfilter.xml</dt><dd>The XML lookup table inside third-party icon packs mapping app component names to custom drawable resources.</dd></div>
+    <div><dt>AppWidgetHost</dt><dd>The launcher-side object that allocates IDs, creates widget Views, and listens for widget updates.</dd></div>
+    <div><dt>AppWidgetManager</dt><dd>The system service listing available widgets and managing binding permissions between providers and hosts.</dd></div>
+    <div><dt>BackHandler</dt><dd>A Compose API that intercepts the Back button or gesture to close overlays or stop the Home screen from finishing.</dd></div>
+    <div><dt>callbackFlow</dt><dd>A Kotlin coroutine builder that converts listener callbacks (like <code>LauncherApps.Callback</code>) into a lifecycle-friendly Flow.</dd></div>
+    <div><dt>CATEGORY_DEFAULT</dt><dd>The required intent-filter category alongside <code>CATEGORY_HOME</code> so Android's Home resolver actually shows your launcher.</dd></div>
+    <div><dt>CATEGORY_HOME</dt><dd>The manifest category declaring that an Activity can serve as the device's Home screen.</dd></div>
+    <div><dt>clearTaskOnLaunch</dt><dd>Activity attribute that resets secondary screens whenever the user relaunches Home.</dd></div>
+    <div><dt>ComponentName</dt><dd>The exact pair of package name and Activity class name identifying an app's launchable entry point.</dd></div>
+    <div><dt>DataStore</dt><dd>Jetpack's modern asynchronous key-value storage library replacing <code>SharedPreferences</code>.</dd></div>
+    <div><dt>derivedStateOf</dt><dd>A Compose helper preventing excessive recompositions when fast-changing state produces a rarely-changing value.</dd></div>
+    <div><dt>dp vs sp</dt><dd><code>dp</code> scales for screen pixel density; <code>sp</code> scales for both density and user font-size accessibility settings.</dd></div>
+    <div><dt>dumpsys gfxinfo</dt><dd>An <code>adb shell</code> command reporting frame timing percentiles and jank percentages for any package.</dd></div>
+    <div><dt>Edge-to-Edge</dt><dd>Drawing wallpaper and layout continuously behind the status bar, camera cutout, and bottom navigation bar.</dd></div>
+    <div><dt>Fitts's Law</dt><dd>UX principle stating that bigger, closer targets (like dock icons in the thumb zone) are faster and easier to tap accurately.</dd></div>
+    <div><dt>HorizontalPager</dt><dd>A Compose Foundation layout enabling smooth side-by-side swiping between Home screen pages.</dd></div>
+    <div><dt>Jank</dt><dd>Visible frame stutter caused by missing the 16.6ms (60Hz) or 8.3ms (120Hz) render deadline.</dd></div>
+    <div><dt>LauncherApps</dt><dd>The modern Android system service for listing, watching, fetching shortcuts for, and launching apps across user profiles.</dd></div>
+    <div><dt>LruCache</dt><dd>A fixed-size Least-Recently-Used memory cache keeping frequently shown decoded icons ready without blowing RAM.</dd></div>
+    <div><dt>Material You</dt><dd>Android 12+ dynamic theming that extracts harmonious UI palettes directly from the user's wallpaper.</dd></div>
+    <div><dt>Monochrome Icon</dt><dd>A single-color Adaptive Icon layer introduced in API 33 enabling wallpaper-tinted themed app icons.</dd></div>
+    <div><dt>NotificationListenerService</dt><dd>An opt-in system service allowing a launcher to count unread notifications for icon dots.</dd></div>
+    <div><dt>onNewIntent</dt><dd>The Activity callback invoked when Home is pressed while a <code>singleTask</code> launcher is already open.</dd></div>
+    <div><dt>QUERY_ALL_PACKAGES</dt><dd>The restricted Android 11+ permission allowing core launchers to see all installed launchable apps.</dd></div>
+    <div><dt>QuickStep</dt><dd>The system-privileged Recents/gesture integration owned by stock OEM launchers; explains minor gesture differences on third-party launchers.</dd></div>
+    <div><dt>R8</dt><dd>Android's release code shrinker, optimizer, and obfuscator run during <code>assembleRelease</code>.</dd></div>
+    <div><dt>Recomposition</dt><dd>Compose re-running only the composable functions whose input state changed.</dd></div>
+    <div><dt>RemoteViews</dt><dd>A serializable UI description sent from another app's process so a launcher can display its widget safely.</dd></div>
+    <div><dt>RoleManager</dt><dd>The Android 10+ API for requesting default system roles such as <code>ROLE_HOME</code>.</dd></div>
+    <div><dt>Room</dt><dd>Jetpack's SQLite abstraction providing compile-checked queries, reactive Flows, and versioned migrations.</dd></div>
+    <div><dt>Scrim</dt><dd>A soft translucent gradient behind text or icons preserving legibility over arbitrary wallpapers.</dd></div>
+    <div><dt>singleTask</dt><dd>Activity launch mode keeping exactly one Home instance at the root of its task.</dd></div>
+    <div><dt>Storage Access Framework</dt><dd>Android's system file picker contracts (<code>CreateDocument</code> / <code>OpenDocument</code>) enabling permission-free JSON backup/restore.</dd></div>
+    <div><dt>UserHandle</dt><dd>Android's identifier separating Personal apps from Work Profile apps on the same device.</dd></div>
+    <div><dt>WindowInsets</dt><dd>System-reported pixel/dp safe margins for status bars, cutouts, keyboards, and gesture navigation pills.</dd></div>
+  </dl>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Android Launcher Design &amp; Development Guide (macOS Edition)</b> · Built for Kotlin + Jetpack Compose on macOS (Terminal / <code>zsh</code> + Android Studio).</p>
+  <p>Twelve self-paced sections (each 80–90 minutes, zero deadlines). Double-click <code>start_guide.command</code> in Finder (or run <code>./start_guide.sh</code> in Terminal) to save all ticks, notes, flashcards, and theme choices atomically to <code>progress.json</code> on disk.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="app.js"></script>
+</body>
+</html>
